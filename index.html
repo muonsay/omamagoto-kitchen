@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#D3EEE4">
+<meta name="description" content="こどもむけの おままごと りょうりアプリ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="おままごと">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>おままごとキッチン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wall:#D3EEE4; --grout:#BEE3D5;
+  --wood:#E8B57B; --wood-dark:#C78A4F; --wood-edge:#A86E3A; --board:#F3CF9C;
+  --ink:#2F3B5C; --ink-soft:#5F6B8A;
+  --tomato:#F2543D; --butter:#FFC83D; --mint:#2FB48E; --sky:#4FA3E3; --plum:#A874DB;
+  --card:#FFFFFF; --plate:#FFFFFF; --plate-rim:#E3E8F0;
+  --bowl:#FFFFFF; --bowl-in:#F1F4F8; --bowl-rim:#E3E8F0;
+  --steel:#5B6578; --steel-dark:#353C4B; --pot:#F2543D; --oven:#FFF6E6;
+  --shadow:rgba(47,59,92,.18);
+  --gingham:#F2543D;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --wall:#1C3340; --grout:#24414F;
+    --wood:#8E6238; --wood-dark:#6F4A29; --wood-edge:#54361C; --board:#B88A56;
+    --ink:#F6EEDF; --ink-soft:#C8C0B0;
+    --card:#2A3D49; --shadow:rgba(0,0,0,.4);
+    --oven:#E9E0CF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --wall:#1C3340; --grout:#24414F;
+  --wood:#8E6238; --wood-dark:#6F4A29; --wood-edge:#54361C; --board:#B88A56;
+  --ink:#F6EEDF; --ink-soft:#C8C0B0;
+  --card:#2A3D49; --shadow:rgba(0,0,0,.4);
+  --oven:#E9E0CF;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Kosugi Maru","Rounded Mplus 1c",system-ui,sans-serif;
+  color:var(--ink);
+  background-color:var(--wall);
+  background-image:
+    linear-gradient(var(--grout) 2px,transparent 2px),
+    linear-gradient(90deg,var(--grout) 2px,transparent 2px);
+  background-size:44px 44px;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  overscroll-behavior:none;
+}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radius:14px}
+
+#app{height:100%;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+
+/* ---------- header ---------- */
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px 4px;flex-shrink:0;min-height:62px}
+.round-btn{
+  width:48px;height:48px;border-radius:50%;flex-shrink:0;
+  background:var(--card);box-shadow:0 3px 0 var(--shadow);
+  font-size:24px;display:grid;place-items:center;transition:transform .12s;
+}
+.round-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shadow)}
+.round-btn[hidden]{visibility:hidden;display:grid}
+.bar-mid{flex:1;text-align:center;min-width:0}
+.bar-title{font-weight:900;font-size:20px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:5px;min-height:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--grout);transition:all .3s}
+.dot.done{background:var(--mint)}
+.dot.now{background:var(--butter);transform:scale(1.35);box-shadow:0 0 0 2px var(--card)}
+
+#view{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+
+/* ---------- home ---------- */
+.home{flex:1;display:flex;flex-direction:column;min-height:0}
+.magnets{display:flex;justify-content:center;gap:8px;padding:6px 10px 0;cursor:pointer}
+.mag{
+  width:clamp(50px,15vw,68px);aspect-ratio:1;border-radius:18px;
+  display:grid;place-items:center;
+  font-size:clamp(32px,10vw,46px);font-weight:900;color:#fff;
+  box-shadow:0 5px 0 rgba(0,0,0,.18),inset 0 -5px 0 rgba(0,0,0,.12),inset 0 4px 0 rgba(255,255,255,.3);
+  transform:rotate(var(--r));
+  animation:magIn .55s cubic-bezier(.3,1.6,.5,1) backwards;
+  animation-delay:var(--d);
+}
+.mag:nth-child(1){background:var(--tomato)}
+.mag:nth-child(2){background:var(--butter);color:#7A4B00}
+.mag:nth-child(3){background:var(--mint)}
+.mag:nth-child(4){background:var(--sky)}
+.mag:nth-child(5){background:var(--plum)}
+@keyframes magIn{from{transform:translateY(-60px) rotate(0);opacity:0}}
+.mag.wiggle{animation:wig .4s}
+@keyframes wig{50%{transform:rotate(calc(var(--r) * -2)) scale(1.1)}}
+.home-sub{text-align:center;font-weight:900;font-size:clamp(18px,5vw,22px);letter-spacing:.06em;margin:4px 0 12px}
+.home-sub small{display:block;font-size:15px;font-weight:700;color:var(--ink-soft);margin-top:10px;letter-spacing:.08em}
+
+.counter{
+  flex:1;min-height:0;overflow-y:auto;
+  background:
+    repeating-linear-gradient(92deg,rgba(255,255,255,.06) 0 3px,transparent 3px 22px),
+    var(--wood);
+  border-top:10px solid var(--wood-dark);
+  box-shadow:inset 0 6px 0 var(--wood-edge);
+  border-radius:24px 24px 0 0;
+  padding:22px 14px 28px;
+}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 12px;max-width:520px;margin:0 auto}
+@media (min-width:560px){.menu{grid-template-columns:repeat(4,1fr)}}
+.dish-btn{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.dish-plate{
+  width:min(36vw,124px);aspect-ratio:1;border-radius:50%;
+  background:var(--plate);
+  box-shadow:0 6px 0 rgba(0,0,0,.16),inset 0 0 0 7px var(--plate),inset 0 0 0 10px var(--tint);
+  display:grid;place-items:center;font-size:min(16vw,58px);
+  transition:transform .15s;
+}
+.dish-btn:active .dish-plate{transform:scale(.93)}
+.dish-name{
+  font-weight:900;font-size:16px;color:#fff;letter-spacing:.04em;
+  background:var(--tint);padding:3px 12px;border-radius:999px;
+  box-shadow:0 3px 0 rgba(0,0,0,.15);
+}
+.stamp{
+  position:absolute;top:-6px;right:calc(50% - min(18vw,62px) - 8px);
+  font-size:30px;transform:rotate(14deg);filter:drop-shadow(0 2px 0 rgba(0,0,0,.15));
+}
+
+/* ---------- step ---------- */
+.step{flex:1;display:flex;flex-direction:column;min-height:0}
+.say{
+  margin:6px 14px 0;padding:12px 16px;border-radius:22px;
+  background:var(--card);box-shadow:0 4px 0 var(--shadow);
+  display:flex;align-items:center;gap:12px;text-align:left;
+  position:relative;
+}
+.say::after{
+  content:"";position:absolute;left:38px;bottom:-12px;
+  border:12px solid transparent;border-top-color:var(--card);border-bottom:0;
+}
+.say-ico{font-size:24px;flex-shrink:0}
+.say-text{font-weight:900;font-size:clamp(21px,6vw,27px);letter-spacing:.04em;line-height:1.25}
+.meter{
+  margin:18px 28px 0;height:16px;border-radius:999px;background:rgba(0,0,0,.08);
+  position:relative;overflow:visible;
+}
+.meter-fill{height:100%;width:0;border-radius:999px;background:var(--mint);transition:width .25s}
+.meter-star{position:absolute;right:-10px;top:50%;transform:translateY(-50%);font-size:24px;transition:transform .3s}
+.meter.full .meter-star{transform:translateY(-50%) scale(1.5) rotate(20deg)}
+.hint{text-align:center;font-weight:700;color:var(--ink-soft);font-size:16px;margin-top:10px;min-height:22px}
+
+.stage{
+  flex:1;min-height:0;position:relative;margin-top:8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-bottom:7%;
+  touch-action:none;
+}
+.stage::before{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:30%;
+  background:
+    repeating-linear-gradient(92deg,rgba(255,255,255,.06) 0 3px,transparent 3px 22px),
+    var(--wood);
+  border-top:10px solid var(--wood-dark);
+  box-shadow:inset 0 6px 0 var(--wood-edge);
+  z-index:0;
+}
+.stage > *{position:relative;z-index:1}
+
+/* vessel */
+.vessel{--vw:min(66vw,290px);position:relative;width:var(--vw);aspect-ratio:200/140;font-size:calc(var(--vw) * .2)}
+.vessel.sm{--vw:min(30vw,130px)}
+.vessel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.v-content{position:absolute;left:var(--cx,50%);top:var(--cy,50%);width:var(--cw,60%);transform:translate(-50%,-50%);display:flex;justify-content:center}
+.v-food{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;line-height:1;position:relative;width:100%}
+.v-food .e{font-size:.82em;display:inline-block;transform:rotate(var(--rot,0deg));transition:transform .4s,opacity .4s,filter .6s}
+.v-food .e.small{font-size:.5em}
+.blob{
+  display:inline-block;width:1.7em;height:1.05em;border-radius:50%;
+  background:radial-gradient(ellipse at 34% 30%,rgba(255,255,255,.55),transparent 42%),var(--c);
+  box-shadow:inset 0 -.08em 0 rgba(0,0,0,.15),0 .05em .1em rgba(0,0,0,.2);
+  transition:transform .3s;
+}
+.blob.round{width:1.55em;height:.95em}
+.v-food.flip{animation:flip .7s ease-in-out}
+@keyframes flip{0%{transform:none}45%{transform:translateY(-1.3em) rotateX(180deg)}100%{transform:rotateX(360deg)}}
+.v-food.bob .e{animation:bob 1s ease-in-out infinite alternate}
+.v-food.bob .e:nth-child(2n){animation-delay:-.5s}
+@keyframes bob{to{transform:translateY(-.12em) rotate(var(--rot,0deg))}}
+.v-food.sizzle{animation:sizzle .12s linear infinite alternate}
+@keyframes sizzle{to{transform:translate(.02em,-.02em)}}
+.pale{filter:saturate(.25) brightness(1.25)}
+.stirrer{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none}
+.stirrer span{position:absolute;font-size:.9em;transform:translate(.25em,-.9em) rotate(-20deg)}
+.stirrer.spin{animation:spin .6s ease-in-out}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vessel.squish{animation:squish .25s}
+@keyframes squish{40%{transform:scale(1.07,.92)}}
+.v-glow{transition:opacity 1s}
+
+/* stove */
+.cooktop{display:flex;flex-direction:column;align-items:center}
+.burner{width:min(46vw,200px);height:26px;margin-top:-10px;border-radius:50%;background:#2B303B;position:relative;z-index:-1;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.flames{position:absolute;left:10%;right:10%;bottom:12px;height:34px;display:flex;justify-content:space-around;align-items:flex-end;opacity:0;transition:opacity .4s}
+.flames.on{opacity:1}
+.flames i{
+  width:16px;height:30px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
+  background:radial-gradient(ellipse at 50% 80%,#FFF3A8 0 20%,#FFB02E 40%,#F2543D 75%);
+  animation:flick .35s ease-in-out infinite alternate;transform-origin:50% 100%;
+}
+.flames i:nth-child(2n){animation-delay:-.17s;height:24px}
+@keyframes flick{to{transform:scaleY(.7) scaleX(1.15)}}
+.knob-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:14px}
+.knob{
+  width:76px;height:76px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#FF7A66,var(--tomato) 60%);
+  box-shadow:0 6px 0 #B5321F,0 8px 14px rgba(0,0,0,.2);
+  position:relative;transition:transform .35s cubic-bezier(.3,1.5,.5,1);
+}
+.knob::after{content:"";position:absolute;left:50%;top:10px;width:8px;height:24px;margin-left:-4px;border-radius:4px;background:#fff}
+.knob.on{transform:rotate(90deg)}
+.knob-label{font-weight:900;font-size:16px;color:#fff;background:var(--wood-edge);padding:2px 12px;border-radius:999px}
+
+/* cutting */
+.cut-row{display:flex;align-items:flex-end;gap:10px}
+.board{
+  --bw:min(58vw,270px);
+  width:var(--bw);aspect-ratio:1.35;border-radius:26px;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0 2px,transparent 2px 14px),var(--board);
+  box-shadow:0 7px 0 var(--wood-edge),0 10px 18px rgba(0,0,0,.15);
+  display:grid;place-items:center;position:relative;
+}
+.board::after{content:"";position:absolute;right:16px;top:16px;width:16px;height:16px;border-radius:50%;background:var(--wood-dark)}
+.ing{--s:calc(var(--bw) * .58);width:var(--s);height:var(--s);position:relative;transition:transform .25s}
+.piece{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--s) * .82);line-height:1;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.knife{position:absolute;top:-34%;width:calc(var(--s) * .3);transform:translateX(-50%);pointer-events:none;transition:left .25s;z-index:2}
+.knife svg{width:100%;display:block;filter:drop-shadow(0 4px 2px rgba(0,0,0,.2))}
+.knife.chop{animation:chop .22s ease-in}
+@keyframes chop{50%{transform:translate(-50%,40%)}}
+.ing.fly{transition:transform .5s ease-in,opacity .5s;opacity:0}
+.ing-name{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-weight:900;font-size:15px;color:var(--wood-edge)}
+
+/* tap target */
+.tapme{font-size:min(36vw,150px);line-height:1;transition:transform .3s;position:relative}
+.tapme.squash{animation:squash .22s}
+@keyframes squash{40%{transform:scale(1.18,.82)}}
+.hands{display:flex;align-items:center;gap:0}
+.hand{font-size:min(18vw,74px);transition:transform .12s}
+.hand.l{transform:scaleX(-1) rotate(-20deg)}
+.hand.r{transform:rotate(-20deg)}
+.hands.clap .hand.l{transform:scaleX(-1) rotate(-20deg) translateX(-26px)}
+.hands.clap .hand.r{transform:rotate(-20deg) translateX(-26px)}
+
+/* pour */
+.pour-item{
+  position:absolute;z-index:3;font-size:min(22vw,92px);line-height:1;
+  touch-action:none;cursor:grab;transition:transform .2s;
+  filter:drop-shadow(0 5px 3px rgba(0,0,0,.18));
+}
+.pour-item.auto{transition:left .45s ease-in-out,top .45s ease-in-out,transform .2s}
+.pour-item .tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:14px;font-weight:900;white-space:nowrap;background:var(--card);padding:1px 10px;border-radius:999px;box-shadow:0 2px 0 var(--shadow)}
+.drop{position:absolute;z-index:2;width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;pointer-events:none;animation:fall var(--t,.45s) ease-in forwards;box-shadow:0 0 0 1.5px rgba(0,0,0,.08)}
+.drop.emo{width:auto;height:auto;font-size:26px;box-shadow:none;border-radius:0}
+@keyframes fall{to{transform:translateY(var(--fall));opacity:.6}}
+
+/* serve */
+.serve-row{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.serve-dish{font-size:min(30vw,120px);line-height:1;touch-action:none;cursor:grab;position:relative;z-index:3;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
+.serve-dish.home{animation:hover 1.2s ease-in-out infinite alternate}
+@keyframes hover{to{transform:translateY(-10px)}}
+
+/* guide finger */
+.guide{position:absolute;z-index:6;font-size:44px;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.guide.tap{animation:gTap 1s ease-in-out infinite}
+@keyframes gTap{50%{transform:translateY(12px) scale(.9)}}
+.guide.swipe{animation:gSwipe 1.2s ease-in-out infinite}
+@keyframes gSwipe{0%{transform:translate(0,-60px);opacity:0}15%{opacity:1}65%{transform:translate(0,40px)}100%{transform:translate(0,40px);opacity:0}}
+.guide.drag{animation:gDrag 1.8s ease-in-out infinite}
+@keyframes gDrag{0%,10%{transform:translate(0,0)}70%,100%{transform:translate(var(--dx),var(--dy));opacity:.2}}
+
+/* particles */
+.fx{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%);animation:fx var(--d) ease-out forwards;font-size:var(--fs)}
+@keyframes fx{to{transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(.4) rotate(var(--rot));opacity:0}}
+.steam{position:absolute;z-index:4;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(6px);pointer-events:none;animation:steam 1.6s ease-out forwards}
+@keyframes steam{from{transform:translateY(0) scale(.5);opacity:.9}to{transform:translateY(-110px) scale(2.2);opacity:0}}
+.bubble{position:absolute;z-index:4;width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.85);pointer-events:none;animation:bub .7s ease-out forwards}
+@keyframes bub{to{transform:translateY(-18px) scale(1.5);opacity:0}}
+.confetti{position:fixed;top:-20px;z-index:60;pointer-events:none;animation:conf var(--d) ease-in forwards}
+@keyframes conf{to{transform:translateY(110vh) rotate(var(--rot))}}
+.praise{
+  position:absolute;left:50%;top:38%;z-index:20;transform:translate(-50%,-50%);
+  font-weight:900;font-size:clamp(34px,11vw,52px);color:#fff;white-space:nowrap;
+  -webkit-text-stroke:2px var(--tomato);paint-order:stroke fill;
+  text-shadow:0 5px 0 var(--tomato);
+  animation:praise 1.1s cubic-bezier(.3,1.6,.5,1) forwards;pointer-events:none;
+}
+@keyframes praise{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}25%{transform:translate(-50%,-50%) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+
+/* table */
+.table-view{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;padding-top:4px}
+.mat{
+  --mw:min(92vw,520px);
+  width:var(--mw);aspect-ratio:4/3.1;margin:8px auto 0;position:relative;border-radius:20px;
+  font-size:calc(var(--mw) * .1);
+  background-color:#fff;
+  background-image:
+    linear-gradient(90deg,rgba(242,84,61,.45) 50%,transparent 50%),
+    linear-gradient(rgba(242,84,61,.45) 50%,transparent 50%);
+  background-size:36px 36px;
+  box-shadow:0 6px 0 rgba(0,0,0,.15),inset 0 0 0 6px rgba(255,255,255,.7);
+}
+.slot{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;transition:transform .2s,box-shadow .2s}
+.slot.plate{border-radius:50%;aspect-ratio:1;background:var(--plate);box-shadow:0 4px 0 rgba(0,0,0,.12),inset 0 0 0 .12em var(--plate),inset 0 0 0 .16em var(--plate-rim)}
+.slot.coaster{border-radius:50%;aspect-ratio:1;background:#D9A86C;box-shadow:0 3px 0 rgba(0,0,0,.15),inset 0 0 0 .08em #C48F52}
+.slot.napkin{border-radius:.15em;aspect-ratio:.42;background:#FFFFFF;box-shadow:0 3px 0 rgba(0,0,0,.12),inset 0 0 0 .07em #BFE3F7}
+.slot .food{line-height:1;position:relative;z-index:1}
+.slot .food.shadow{filter:brightness(0);opacity:.17}
+.slot.hot{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 0 5px var(--butter),0 4px 0 rgba(0,0,0,.12)}
+.slot.glow{animation:glow 1s ease-in-out 2}
+@keyframes glow{50%{box-shadow:0 0 0 8px var(--sky)}}
+.slot.wrong{animation:wrong .35s}
+@keyframes wrong{25%{margin-left:-8px}75%{margin-left:8px}}
+.slot.edible{cursor:pointer}
+.bite{position:absolute;border-radius:50%;background:var(--plate);z-index:2;transform:translate(-50%,-50%) scale(0);animation:biteIn .18s forwards}
+@keyframes biteIn{to{transform:translate(-50%,-50%) scale(1)}}
+.food.gone{transition:opacity .4s,transform .4s;opacity:0;transform:scale(.6)}
+.tray{
+  flex:1;min-height:140px;margin-top:16px;
+  background:repeating-linear-gradient(92deg,rgba(255,255,255,.06) 0 3px,transparent 3px 22px),var(--wood);
+  border-top:10px solid var(--wood-dark);box-shadow:inset 0 6px 0 var(--wood-edge);
+  border-radius:24px 24px 0 0;
+  display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:12px;padding:18px 10px;
+}
+.token{
+  width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:var(--card);border-radius:20px;padding:8px 4px 6px;box-shadow:0 4px 0 var(--shadow);
+  touch-action:none;cursor:grab;transition:opacity .2s,transform .2s;
+}
+.token .te{font-size:44px;line-height:1.05}
+.token .tl{font-size:13px;font-weight:900;white-space:nowrap}
+.token.lifted{opacity:.25}
+.token.used{visibility:hidden}
+#ghost{position:fixed;z-index:70;pointer-events:none;font-size:64px;line-height:1;transform:translate(-50%,-60%) scale(1.1);display:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.itadaki{
+  margin:16px auto;align-self:center;
+  font-weight:900;font-size:clamp(26px,8vw,34px);letter-spacing:.08em;color:#fff;
+  background:var(--tomato);padding:14px 34px;border-radius:999px;
+  box-shadow:0 7px 0 #B5321F;animation:pulse 1.1s ease-in-out infinite;
+}
+.itadaki:active{transform:translateY(4px);box-shadow:0 3px 0 #B5321F}
+@keyframes pulse{50%{transform:scale(1.06)}}
+
+/* finish */
+.finish{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(47,59,92,.45);padding:20px;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}}
+.finish-card{
+  width:min(100%,380px);background:var(--card);border-radius:30px;padding:26px 20px 22px;text-align:center;
+  box-shadow:0 10px 0 var(--shadow);animation:cardIn .5s cubic-bezier(.3,1.5,.5,1);
+}
+@keyframes cardIn{from{transform:scale(.6);opacity:0}}
+.finish-stamp{font-size:92px;line-height:1;animation:stampIn .6s .3s cubic-bezier(.3,1.8,.5,1) backwards}
+@keyframes stampIn{from{transform:scale(3) rotate(-30deg);opacity:0}}
+.finish-title{font-weight:900;font-size:clamp(24px,7vw,30px);margin:10px 0 2px;letter-spacing:.04em}
+.finish-sub{color:var(--ink-soft);font-weight:700;font-size:16px}
+.finish-btns{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.big-btn{font-weight:900;font-size:19px;padding:14px 10px;border-radius:999px;letter-spacing:.04em}
+.big-btn.main{background:var(--mint);color:#fff;box-shadow:0 5px 0 #1E8467}
+.big-btn.sub{background:var(--wall);box-shadow:0 5px 0 var(--grout)}
+.big-btn:active{transform:translateY(3px);box-shadow:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <button class="round-btn" id="homeBtn" aria-label="メニューに もどる" hidden>🏠</button>
+    <div class="bar-mid"><div class="bar-title" id="barTitle"></div><div class="dots" id="dots"></div></div>
+    <button class="round-btn" id="soundBtn" aria-label="おと">🔊</button>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="ghost"></div>
+
+<script>
+/* =========================================================
+   レシピ
+========================================================= */
+const RECIPES = [
+  { id:'hamburg', name:'ハンバーグ', dish:'🧆', tint:'var(--tomato)',
+    steps:[
+      {type:'cut', title:'たまねぎを きろう！', items:[['🧅','たまねぎ']], cuts:3},
+      {type:'mix', title:'たねを こねよう！', items:['🥩','🧅','🥚'], color:'#D9978A', taps:8},
+      {type:'cook', title:'フライパンで やこう！', vessel:'pan', raw:{blob:'#D9978A'}, cooked:'#7B4A2C', done:'🧆', action:'flip', time:4200},
+    ],
+    table:{side:['🍚','ごはん'], drink:['🥛','ぎゅうにゅう'], tool:['🥢','おはし']}},
+  { id:'curry', name:'カレー', dish:'🍛', tint:'#E39A1E',
+    steps:[
+      {type:'cut', title:'やさいを きろう！', items:[['🥕','にんじん'],['🥔','じゃがいも'],['🧅','たまねぎ']], cuts:2},
+      {type:'cook', title:'おなべで にこもう！', vessel:'pot', raw:['🥕','🥔','🧅'], liquid:['#CFE6F2','#EAD3A2'], action:'stir', time:4200},
+      {type:'pour', title:'カレールーを いれよう！', item:'🟫', name:'カレールー', vessel:'pot', contents:['🥕','🥔','🧅'], liquid:['#EAD3A2','#A9611C'], drop:'🟫'},
+    ],
+    table:{side:['🥗','サラダ'], drink:['🥛','ぎゅうにゅう'], tool:['🥄','スプーン']}},
+  { id:'salad', name:'サラダ', dish:'🥗', tint:'var(--mint)',
+    steps:[
+      {type:'tear', title:'レタスを ちぎろう！', main:'🥬', taps:6},
+      {type:'cut', title:'やさいを きろう！', items:[['🥒','きゅうり'],['🍅','トマト']], cuts:2},
+      {type:'pour', title:'ドレッシングを かけよう！', item:'🫙', name:'ドレッシング', vessel:'bowl', contents:['🥬','🥒','🍅','🥬'], drop:'#FFEFB8'},
+    ],
+    table:{side:['🍞','パン'], drink:['🧃','ジュース'], tool:['🍴','フォーク']}},
+  { id:'ramen', name:'ラーメン', dish:'🍜', tint:'var(--sky)',
+    steps:[
+      {type:'cut', title:'ねぎと なるとを きろう！', items:[['🌿','ねぎ'],['🍥','なると']], cuts:2},
+      {type:'cook', title:'めんを ゆでよう！', vessel:'pot', raw:['🍝'], liquid:['#CFE6F2','#E6EEF2'], action:'stir', time:3800},
+      {type:'pour', title:'スープを いれよう！', item:'🫖', name:'スープ', vessel:'bowl', contents:['🍝','🌿','🍥'], liquid:['rgba(227,177,95,0)','#E3B15F'], drop:'#E3B15F'},
+    ],
+    table:{side:['🥟','ぎょうざ'], drink:['🥛','ぎゅうにゅう'], tool:['🥢','おはし']}},
+  { id:'udon', name:'うどん', dish:'🍲', tint:'var(--plum)',
+    steps:[
+      {type:'cut', title:'ねぎと あぶらあげを きろう！', items:[['🌿','ねぎ'],['🟨','あぶらあげ']], cuts:2},
+      {type:'cook', title:'うどんを ゆでよう！', vessel:'pot', raw:['🍝'], liquid:['#CFE6F2','#E6EEF2'], action:'stir', time:3800},
+      {type:'pour', title:'だしを いれよう！', item:'🫖', name:'だし', vessel:'bowl', contents:['🍝','🌿','🟨'], liquid:['rgba(230,194,122,0)','#E6C27A'], drop:'#E6C27A'},
+    ],
+    table:{side:['🍤','てんぷら'], drink:['🍵','おちゃ'], tool:['🥢','おはし']}},
+  { id:'applepie', name:'アップルパイ', dish:'🥧', tint:'#D9483B',
+    steps:[
+      {type:'mix', title:'きじを こねよう！', items:['🌾','🧈','🥚'], color:'#F3D79E', taps:8},
+      {type:'cut', title:'りんごを きろう！', items:[['🍎','りんご']], cuts:3},
+      {type:'pour', title:'りんごを のせよう！', item:'🍎', name:'りんご', vessel:'plate', contents:[{blob:'#F3D79E',round:true}], drop:'🍎', after:['🥧']},
+      {type:'cook', title:'オーブンで やこう！', vessel:'oven', raw:['🥧'], pale:true, time:4200},
+    ],
+    table:{side:['🍨','アイス'], drink:['☕','こうちゃ'], tool:['🍴','フォーク']}},
+  { id:'pancake', name:'パンケーキ', dish:'🥞', tint:'#E0A028',
+    steps:[
+      {type:'mix', title:'きじを まぜよう！', items:['🌾','🥚','🥛'], color:'#F6E3A8', taps:8},
+      {type:'cook', title:'フライパンで やこう！', vessel:'pan', raw:{blob:'#F6E3A8', round:true}, cooked:'#D38E45', done:'🥞', action:'flip', time:4200},
+      {type:'pour', title:'はちみつを かけよう！', item:'🍯', name:'はちみつ', vessel:'plate', contents:['🥞'], drop:'#E0A028'},
+    ],
+    table:{side:['🍓','いちご'], drink:['🧃','ジュース'], tool:['🍴','フォーク']}},
+  { id:'onigiri', name:'おにぎり', dish:'🍙', tint:'#3C9A6B',
+    steps:[
+      {type:'shape', title:'ごはんを にぎろう！', main:'🍚', to:'🍙', taps:6},
+      {type:'pour', title:'しおを ふろう！', item:'🧂', name:'しお', vessel:'plate', contents:['🍙','🍙'], drop:'#FFFFFF'},
+    ],
+    table:{side:['🍳','たまごやき'], drink:['🍵','おちゃ'], tool:['🥢','おはし']}},
+];
+const PRAISE = ['じょうず！','すごいね！','やったね！','いいね！','ばっちり！'];
+
+/* =========================================================
+   ほぞん
+========================================================= */
+function load(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+let soundOn = load('omamagoto-sound', true);
+let stamps = load('omamagoto-stamps', []);
+
+/* =========================================================
+   おと
+========================================================= */
+let AC = null, NOISE = null;
+function ac(){
+  if(!AC){
+    const C = window.AudioContext || window.webkitAudioContext; if(!C) return null;
+    AC = new C();
+    NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    const d = NOISE.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  }
+  if(AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone({type='sine', f0=440, f1=0, dur=.15, vol=.15, delay=0}){
+  if(!soundOn) return; const a = ac(); if(!a) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t);
+  if(f1) o.frequency.exponentialRampToValueAtTime(f1, t+dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+.012); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.03);
+}
+function noise({dur=.1, vol=.2, type='highpass', freq=2000, q=1, delay=0}){
+  if(!soundOn) return; const a = ac(); if(!a) return;
+  const t = a.currentTime + delay, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = NOISE; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  s.connect(f).connect(g).connect(a.destination); s.start(t, Math.random()*.5); s.stop(t+dur+.02);
+}
+function loopNoise({type='bandpass', freq=4000, q=1, vol=.05}){
+  if(!soundOn) return ()=>{}; const a = ac(); if(!a) return ()=>{};
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = NOISE; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(vol, a.currentTime+.3);
+  s.connect(f).connect(g).connect(a.destination); s.start();
+  return ()=>{ try{ g.gain.cancelScheduledValues(a.currentTime); g.gain.setValueAtTime(g.gain.value, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime+.25); s.stop(a.currentTime+.3); }catch(e){} };
+}
+const sfx = {
+  chop(){ noise({dur:.05, vol:.35, freq:2600}); tone({type:'triangle', f0:190, f1:80, dur:.12, vol:.28}); },
+  pop(){ tone({f0:520, f1:980, dur:.1, vol:.18}); },
+  squish(){ tone({type:'triangle', f0:260, f1:120, dur:.15, vol:.22}); noise({dur:.08, vol:.08, type:'lowpass', freq:800}); },
+  tear(){ noise({dur:.12, vol:.2, type:'bandpass', freq:3200, q:.8}); },
+  click(){ tone({type:'square', f0:1300, dur:.03, vol:.05}); noise({dur:.04, vol:.12, freq:3000}); },
+  whoosh(){ noise({dur:.4, vol:.18, type:'bandpass', freq:500, q:.6}); },
+  boing(){ tone({f0:330, f1:150, dur:.28, vol:.14}); },
+  snap(){ tone({f0:880, dur:.07, vol:.15}); tone({f0:1320, dur:.14, vol:.15, delay:.07}); },
+  chime(){ [784,988,1175,1568].forEach((f,i)=>tone({f0:f, dur:.24, vol:.12, delay:i*.08})); },
+  fanfare(){ [[523,0],[659,.12],[784,.24],[1047,.36],[784,.58],[1047,.7]].forEach(([f,d],i)=>tone({type:'triangle', f0:f, dur:i===5?.7:.18, vol:.16, delay:d})); },
+  munch(){ noise({dur:.07, vol:.24, type:'lowpass', freq:900}); noise({dur:.07, vol:.18, type:'lowpass', freq:700, delay:.12}); },
+  gulp(){ tone({f0:170, f1:320, dur:.12, vol:.18}); tone({f0:150, f1:290, dur:.12, vol:.15, delay:.17}); },
+  drip(){ tone({f0:700+Math.random()*500, f1:380, dur:.08, vol:.05}); },
+  blip(){ tone({f0:260+Math.random()*260, f1:560, dur:.07, vol:.04}); },
+  flip(){ tone({f0:300, f1:700, dur:.18, vol:.12}); noise({dur:.25, vol:.1, freq:3000, delay:.3}); },
+};
+
+/* こえ */
+let jaVoice = null;
+function pickVoice(){ try{ const vs = speechSynthesis.getVoices(); jaVoice = vs.find(v=>/^ja/i.test(v.lang)) || null; }catch(e){} }
+if('speechSynthesis' in window){ pickVoice(); try{ speechSynthesis.onvoiceschanged = pickVoice; }catch(e){} }
+function speak(text){
+  if(!soundOn) return;
+  try{
+    const s = window.speechSynthesis; if(!s) return;
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP'; if(jaVoice) u.voice = jaVoice; u.rate = .95; u.pitch = 1.2;
+    s.speak(u);
+  }catch(e){}
+}
+
+/* =========================================================
+   ちいさな どうぐ
+========================================================= */
+const $ = (s, r=document)=>r.querySelector(s);
+const view = $('#view');
+function h(html){ const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+const rand = (a,b)=>a+Math.random()*(b-a);
+const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+function lerpColor(a, b, t){
+  const p = c=>{ if(c.startsWith('rgba')){ const m=c.match(/[\d.]+/g).map(Number); return m; } const n=parseInt(c.slice(1),16); return [n>>16&255, n>>8&255, n&255, 1]; };
+  const A = p(a), B = p(b);
+  const r = A.map((v,i)=>v+((B[i]??1)-v)*t);
+  return `rgba(${r[0]|0},${r[1]|0},${r[2]|0},${(r[3]??1).toFixed(2)})`;
+}
+
+/* いまの がめんの タイマーと イベントを まとめて かたづける */
+let scope = null;
+function newScope(){
+  if(scope) scope.end();
+  const ctrl = new AbortController(), timers = new Set(), stops = new Set(); let alive = true;
+  scope = {
+    signal: ctrl.signal,
+    alive: ()=>alive,
+    later(fn, ms){ const id = setTimeout(()=>{ timers.delete(id); if(alive) fn(); }, ms); timers.add(id); return id; },
+    every(fn, ms){ const id = setInterval(()=>{ if(alive) fn(); }, ms); timers.add(id); return id; },
+    loop(fn){ let last = performance.now(); const f = t=>{ if(!alive) return; const dt = Math.min(64, t-last); last = t; if(fn(dt) !== false) requestAnimationFrame(f); }; requestAnimationFrame(f); },
+    onEnd(fn){ stops.add(fn); },
+    end(){ alive = false; ctrl.abort(); timers.forEach(id=>{ clearTimeout(id); clearInterval(id); }); stops.forEach(f=>{ try{ f(); }catch(e){} }); },
+  };
+  return scope;
+}
+function on(el, ev, fn, opts={}){ el.addEventListener(ev, fn, {...opts, signal:scope.signal}); }
+
+function dragger(el, {start, move, end, tap}){
+  let id = null, sx = 0, sy = 0, moved = false;
+  on(el, 'pointerdown', e=>{
+    if(id !== null) return;
+    id = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false;
+    try{ el.setPointerCapture(id); }catch(_){}
+    e.preventDefault();
+  });
+  on(el, 'pointermove', e=>{
+    if(e.pointerId !== id) return;
+    if(!moved && Math.hypot(e.clientX-sx, e.clientY-sy) > 8){ moved = true; start && start(e); }
+    if(moved) move && move(e);
+  });
+  const up = e=>{
+    if(e.pointerId !== id) return; id = null;
+    if(moved) end && end(e); else tap && tap(e);
+  };
+  on(el, 'pointerup', up); on(el, 'pointercancel', up);
+}
+
+/* こうか */
+function burst(el, chars, n=5, spread=90){
+  if(!el) return;
+  const r = el.getBoundingClientRect ? el.getBoundingClientRect() : el;
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  for(let i=0;i<n;i++){
+    const f = document.createElement('div');
+    f.className = 'fx'; f.textContent = Array.isArray(chars) ? pick(chars) : chars;
+    const d = rand(.6, 1.1);
+    f.style.cssText = `left:${cx}px;top:${cy}px;--d:${d}s;--tx:${rand(-spread,spread)}px;--ty:${rand(-spread*1.2,-20)}px;--fs:${rand(18,32)}px;--rot:${rand(-90,90)}deg`;
+    document.body.appendChild(f); setTimeout(()=>f.remove(), d*1000+80);
+  }
+}
+function confetti(n=60){
+  const cols = ['#F2543D','#FFC83D','#2FB48E','#4FA3E3','#A874DB'];
+  for(let i=0;i<n;i++) setTimeout(()=>{
+    const c = document.createElement('div'); c.className = 'confetti';
+    const s = rand(8,15), d = rand(1.6,2.8);
+    c.style.cssText = `left:${rand(0,100)}vw;width:${s}px;height:${s*rand(.5,1.4)}px;background:${pick(cols)};border-radius:${Math.random()>.5?'50%':'3px'};--d:${d}s;--rot:${rand(-720,720)}deg`;
+    document.body.appendChild(c); setTimeout(()=>c.remove(), d*1000+100);
+  }, i*25);
+}
+function praise(stage){
+  const w = pick(PRAISE);
+  const p = h(`<div class="praise">${w}</div>`); stage.appendChild(p);
+  speak(w); sfx.chime();
+  setTimeout(()=>p.remove(), 1200);
+}
+
+/* ゆびの おてほん */
+let guideEl = null;
+function guide(stage, target, kind, to){
+  removeGuide();
+  requestAnimationFrame(()=>{
+    if(!target.isConnected) return;
+    const s = stage.getBoundingClientRect(), r = target.getBoundingClientRect();
+    const g = h(`<div class="guide ${kind}">👆</div>`);
+    g.style.left = (r.left - s.left + r.width*.5 - 14) + 'px';
+    g.style.top  = (r.top - s.top + r.height*.55) + 'px';
+    if(to){ const t = to.getBoundingClientRect(); g.style.setProperty('--dx', (t.left - r.left + (t.width-r.width)/2)+'px'); g.style.setProperty('--dy', (t.top - r.top - r.height*.3)+'px'); }
+    stage.appendChild(g); guideEl = g;
+  });
+}
+function removeGuide(){ if(guideEl){ guideEl.remove(); guideEl = null; } }
+
+/* =========================================================
+   うつわ（SVG）
+========================================================= */
+const VESSELS = {
+  bowl:{ cy:'40%', cw:'64%',
+    back:`<ellipse cx="100" cy="46" rx="90" ry="26" fill="var(--bowl-rim)"/><ellipse cx="100" cy="47" rx="82" ry="21" fill="var(--bowl-in)"/><ellipse class="v-liquid" cx="100" cy="50" rx="74" ry="16" fill="transparent"/>`,
+    front:`<path d="M10 46 C 12 112, 56 134, 100 134 C 144 134, 188 112, 190 46 C 184 66, 150 73, 100 73 C 50 73, 16 66, 10 46 Z" fill="var(--bowl)" stroke="var(--bowl-rim)" stroke-width="2"/><path d="M34 96 C 50 114, 70 120, 92 122" stroke="#4FA3E3" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/><path d="M28 86 C 60 100, 140 100, 172 86" stroke="#4FA3E3" stroke-width="3" fill="none" opacity=".35"/>` },
+  pot:{ cy:'34%', cw:'62%',
+    back:`<ellipse cx="100" cy="40" rx="82" ry="20" fill="var(--steel-dark)"/><ellipse class="v-liquid" cx="100" cy="43" rx="74" ry="15" fill="transparent"/>`,
+    front:`<rect x="0" y="54" width="28" height="13" rx="6.5" fill="var(--steel-dark)"/><rect x="172" y="54" width="28" height="13" rx="6.5" fill="var(--steel-dark)"/><path d="M18 40 L24 120 Q26 132 40 132 L160 132 Q174 132 176 120 L182 40 C 176 56, 140 61, 100 61 C 60 61, 24 56, 18 40 Z" fill="var(--pot)"/><path d="M36 74 L40 118" stroke="rgba(255,255,255,.4)" stroke-width="7" stroke-linecap="round"/><ellipse cx="100" cy="40" rx="82" ry="20" fill="none" stroke="#C93A25" stroke-width="5"/>` },
+  pan:{ cx:'43%', cy:'50%', cw:'60%',
+    back:`<rect x="150" y="62" width="52" height="15" rx="7.5" fill="var(--wood-dark)"/><ellipse cx="86" cy="73" rx="84" ry="46" fill="var(--steel-dark)"/><ellipse cx="86" cy="70" rx="74" ry="38" fill="var(--steel)"/>`, front:`` },
+  plate:{ cy:'54%', cw:'58%',
+    back:`<ellipse cx="100" cy="86" rx="94" ry="44" fill="rgba(0,0,0,.12)"/><ellipse cx="100" cy="80" rx="94" ry="44" fill="var(--plate)" stroke="var(--plate-rim)" stroke-width="3"/><ellipse cx="100" cy="80" rx="64" ry="28" fill="none" stroke="var(--plate-rim)" stroke-width="3"/>`, front:`` },
+  oven:{ cy:'58%', cw:'50%',
+    back:`<rect x="8" y="4" width="184" height="132" rx="18" fill="var(--oven)" stroke="rgba(0,0,0,.12)" stroke-width="3"/><circle cx="34" cy="20" r="7" fill="var(--tomato)"/><circle cx="56" cy="20" r="7" fill="var(--butter)"/><rect x="120" y="14" width="56" height="12" rx="6" fill="#2B303B"/><rect x="30" y="36" width="140" height="88" rx="14" fill="#2B303B"/><rect class="v-glow" x="30" y="36" width="140" height="88" rx="14" fill="#FF9A3C" opacity="0"/>`,
+    front:`<path d="M46 46 L82 46 L60 114 L42 114 Z" fill="rgba(255,255,255,.14)"/><rect x="30" y="36" width="140" height="88" rx="14" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4"/>` },
+};
+function contentHTML(list){
+  return list.map(c=>{
+    if(typeof c === 'string') return `<span class="e" style="--rot:${rand(-14,14).toFixed(0)}deg">${c}</span>`;
+    return `<span class="blob${c.round?' round':''}" style="--c:${c.blob}"></span>`;
+  }).join('');
+}
+function vessel(kind, contents=[], {cls=''}={}){
+  const v = VESSELS[kind];
+  const el = h(`<div class="vessel ${cls}" style="--cx:${v.cx||'50%'};--cy:${v.cy};--cw:${v.cw}">
+    <svg viewBox="0 0 200 140" aria-hidden="true">${v.back}</svg>
+    <div class="v-content"><div class="v-food">${contentHTML(contents)}</div></div>
+    <svg viewBox="0 0 200 140" aria-hidden="true" style="pointer-events:none">${v.front}</svg>
+  </div>`);
+  el.food = $('.v-food', el);
+  el.liquid = $('.v-liquid', el);
+  el.glow = $('.v-glow', el);
+  el.setFood = list=>{ el.food.innerHTML = contentHTML(list); };
+  el.mouth = ()=>{ // うつわの くちの いち（がめん ざひょう）
+    const r = el.getBoundingClientRect(), c = $('.v-content', el).getBoundingClientRect();
+    return {x:c.left + c.width/2, y:c.top + c.height/2, w:r.width, r};
+  };
+  return el;
+}
+
+/* =========================================================
+   がめん：ヘッダー
+========================================================= */
+const S = { recipe:null, idx:0, flow:[] };
+function header(){
+  $('#homeBtn').hidden = !S.recipe;
+  $('#barTitle').textContent = S.recipe ? S.recipe.name : '';
+  const dots = $('#dots'); dots.innerHTML = '';
+  if(S.recipe) S.flow.forEach((_,i)=>{ const d = document.createElement('span'); d.className = 'dot' + (i<S.idx?' done':i===S.idx?' now':''); dots.appendChild(d); });
+  $('#soundBtn').textContent = soundOn ? '🔊' : '🔈';
+  $('#soundBtn').setAttribute('aria-label', soundOn ? 'おとを けす' : 'おとを だす');
+}
+$('#homeBtn').addEventListener('click', ()=>{ sfx.pop(); showHome(); });
+$('#soundBtn').addEventListener('click', ()=>{
+  soundOn = !soundOn; save('omamagoto-sound', soundOn);
+  if(!soundOn){ try{ speechSynthesis.cancel(); }catch(e){} }
+  header(); if(soundOn){ sfx.pop(); speak('おとが でるよ'); }
+});
+document.addEventListener('pointerdown', ()=>{ if(soundOn) ac(); }, {once:true});
+
+/* =========================================================
+   がめん：メニュー
+========================================================= */
+function showHome(){
+  newScope(); removeGuide();
+  S.recipe = null; S.idx = 0; S.flow = [];
+  header();
+  const letters = ['お','ま','ま','ご','と'];
+  const home = h(`<section class="home">
+    <div class="magnets" role="img" aria-label="おままごと">${letters.map((c,i)=>`<span class="mag" style="--r:${[-6,4,-3,7,-5][i]}deg;--d:${i*.08}s">${c}</span>`).join('')}</div>
+    <p class="home-sub">キッチン<small>きょうは なにを つくる？</small></p>
+    <div class="counter"><div class="menu"></div></div>
+  </section>`);
+  const menu = $('.menu', home);
+  RECIPES.forEach(r=>{
+    const b = h(`<button class="dish-btn" style="--tint:${r.tint}" aria-label="${r.name}">
+      <span class="dish-plate">${r.dish}</span><span class="dish-name">${r.name}</span>
+      ${stamps.includes(r.id) ? '<span class="stamp" aria-label="できた">💮</span>' : ''}
+    </button>`);
+    b.addEventListener('click', ()=>{ sfx.pop(); startRecipe(r.id); });
+    menu.appendChild(b);
+  });
+  $('.magnets', home).addEventListener('click', ()=>{
+    home.querySelectorAll('.mag').forEach((m,i)=>setTimeout(()=>{ m.classList.remove('wiggle'); void m.offsetWidth; m.classList.add('wiggle'); tone({f0:[523,587,659,698,784][i], dur:.15, vol:.12}); }, i*70));
+    speak('おままごと キッチン');
+  });
+  view.innerHTML = ''; view.appendChild(home);
+}
+
+function startRecipe(id){
+  S.recipe = RECIPES.find(r=>r.id===id);
+  S.flow = [...S.recipe.steps, {type:'serve'}, {type:'table'}];
+  S.idx = 0;
+  runStep();
+}
+function nextStep(){ S.idx++; runStep(); }
+function runStep(){
+  newScope(); removeGuide(); header();
+  const st = S.flow[S.idx];
+  ({cut:stepCut, mix:stepMix, tear:stepTear, shape:stepShape, cook:stepCook, pour:stepPour, serve:stepServe, table:stepTable})[st.type](st);
+}
+
+/* 1つの こうていの ひながた */
+function stepView(title, hint){
+  const sec = h(`<section class="step">
+    <button class="say" type="button" aria-label="もういちど きく"><span class="say-ico" aria-hidden="true">🔊</span><span class="say-text"></span></button>
+    <div class="meter"><div class="meter-fill"></div><span class="meter-star" aria-hidden="true">⭐</span></div>
+    <p class="hint"></p>
+    <div class="stage"></div>
+  </section>`);
+  $('.say-text', sec).textContent = title;
+  $('.hint', sec).textContent = hint;
+  on($('.say', sec), 'click', ()=>speak(title));
+  view.innerHTML = ''; view.appendChild(sec);
+  speak(title);
+  const meter = $('.meter', sec);
+  return {
+    stage: $('.stage', sec),
+    hint: t=>{ $('.hint', sec).textContent = t; },
+    meter: p=>{ $('.meter-fill', sec).style.width = Math.min(100, p*100) + '%'; meter.classList.toggle('full', p>=1); },
+    hideMeter: ()=>{ meter.style.visibility = 'hidden'; },
+  };
+}
+function finishStep(stage, delay=1300){ praise(stage); scope.later(nextStep, delay); }
+
+/* =========================================================
+   きる
+========================================================= */
+const KNIFE = `<svg viewBox="0 0 40 120" aria-hidden="true"><rect x="12" y="0" width="16" height="44" rx="7" fill="#7A4A2C"/><circle cx="20" cy="12" r="2.5" fill="#E8B57B"/><circle cx="20" cy="30" r="2.5" fill="#E8B57B"/><path d="M8 44 L32 44 L32 104 Q32 118 20 118 L8 118 Z" fill="#DCE3EC" stroke="#9AA6B8" stroke-width="2"/><path d="M12 50 L12 112" stroke="#fff" stroke-width="3" opacity=".7"/></svg>`;
+function stepCut(step){
+  const ui = stepView(step.title, '👇 ゆびで うえから したへ シュッ！');
+  const row = h(`<div class="cut-row"><div class="board"><div class="ing"></div><span class="ing-name"></span></div></div>`);
+  const bowl = vessel('bowl', [], {cls:'sm'});
+  row.appendChild(bowl); ui.stage.appendChild(row);
+  const board = $('.board', row), ingName = $('.ing-name', row);
+  let item = 0, cuts = 0, busy = false, firstTouch = true;
+  const total = step.items.length * step.cuts;
+  const gap = 16;
+  let ing, pieces = [], knife;
+
+  function build(){
+    const [e, n] = step.items[item];
+    const old = $('.ing', board); if(old) old.remove();
+    ing = h(`<div class="ing"></div>`);
+    const N = step.cuts + 1; pieces = [];
+    for(let j=0;j<N;j++){
+      const p = h(`<div class="piece">${e}</div>`);
+      p.style.clipPath = `inset(0 ${100-(j+1)*100/N}% 0 ${j*100/N}%)`;
+      ing.appendChild(p); pieces.push(p);
+    }
+    knife = h(`<div class="knife">${KNIFE}</div>`); ing.appendChild(knife);
+    board.insertBefore(ing, ingName);
+    ingName.textContent = n;
+    cuts = 0; place();
+  }
+  function place(){
+    const S0 = ing.offsetWidth, N = pieces.length;
+    pieces.forEach((p,j)=>{ const k = Math.min(j, cuts); p.style.transform = `translateX(${k*gap}px) rotate(${j<=cuts && cuts>0 ? (j%2? 3:-3) : 0}deg)`; });
+    ing.style.transform = `translateX(${-cuts*gap/2}px)`;
+    if(cuts < step.cuts){ knife.style.left = ((cuts+1)*S0/N + cuts*gap) + 'px'; knife.style.opacity = 1; }
+    else knife.style.opacity = 0;
+  }
+  function cut(){
+    if(busy || cuts >= step.cuts) return;
+    if(firstTouch){ firstTouch = false; removeGuide(); }
+    knife.classList.remove('chop'); void knife.offsetWidth; knife.classList.add('chop');
+    sfx.chop();
+    scope.later(()=>{
+      cuts++; place();
+      burst(knife, ['✨','💫'], 2, 40);
+      const done = item*step.cuts + cuts; ui.meter(done/total);
+      if(cuts >= step.cuts){
+        busy = true;
+        scope.later(()=>{
+          // きった やさいを ボウルへ
+          const a = ing.getBoundingClientRect(), b = bowl.getBoundingClientRect();
+          ing.classList.add('fly');
+          ing.style.transform = `translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height*.3-(a.top+a.height/2)}px) scale(.25)`;
+          sfx.pop();
+          scope.later(()=>{
+            const list = [...bowl.food.querySelectorAll('.e')].map(x=>x.textContent);
+            list.push(step.items[item][0]); bowl.setFood(list);
+            bowl.food.querySelectorAll('.e').forEach(x=>x.classList.add('small'));
+            bowl.classList.remove('squish'); void bowl.offsetWidth; bowl.classList.add('squish');
+            item++;
+            if(item < step.items.length){ busy = false; build(); speak(step.items[item][1] + ' も きろう'); }
+            else finishStep(ui.stage);
+          }, 520);
+        }, 420);
+      }
+    }, 110);
+  }
+  build();
+  // スワイプ／タップ
+  let sx=0, sy=0, cutThisPress=false, lastCut=0, pid=null;
+  on(board, 'pointerdown', e=>{ pid=e.pointerId; sx=e.clientX; sy=e.clientY; cutThisPress=false; try{board.setPointerCapture(pid);}catch(_){} });
+  on(board, 'pointermove', e=>{
+    if(e.pointerId!==pid) return;
+    if(Math.hypot(e.clientX-sx, e.clientY-sy) > 30 && performance.now()-lastCut > 240){
+      cut(); cutThisPress = true; lastCut = performance.now(); sx = e.clientX; sy = e.clientY;
+    }
+  });
+  on(board, 'pointerup', e=>{ if(e.pointerId!==pid) return; pid=null; if(!cutThisPress && performance.now()-lastCut > 200){ cut(); lastCut = performance.now(); } });
+  guide(ui.stage, board, 'swipe');
+}
+
+/* =========================================================
+   こねる・まぜる
+========================================================= */
+function stepMix(step){
+  const ui = stepView(step.title, '👆 ボウルを ポンポン たたいてね');
+  const bowl = vessel('bowl', []);
+  bowl.food.innerHTML = `<span class="blob" style="--c:${step.color};position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0)"></span>` + contentHTML(step.items);
+  ui.stage.appendChild(bowl);
+  const blob = $('.blob', bowl), items = [...bowl.food.querySelectorAll('.e')];
+  let n = 0;
+  dragger(bowl, {tap:hit, end:hit});
+  function hit(){
+    if(n >= step.taps) return;
+    if(n === 0) removeGuide();
+    n++; const p = n/step.taps; ui.meter(p);
+    bowl.classList.remove('squish'); void bowl.offsetWidth; bowl.classList.add('squish');
+    sfx.squish();
+    items.forEach((it,i)=>{ it.style.opacity = 1 - p; it.style.transform = `translate(${rand(-.15,.15)}em,${rand(-.1,.1)}em) rotate(${rand(-60,60)}deg) scale(${1-p*.6})`; });
+    blob.style.transform = `translate(-50%,-50%) scale(${.2 + p*.8}) rotate(${rand(-10,10)}deg)`;
+    burst(bowl.food, ['✨','💫','⭐'], 2, 60);
+    if(n >= step.taps) finishStep(ui.stage);
+  }
+  guide(ui.stage, bowl, 'tap');
+}
+
+/* =========================================================
+   ちぎる
+========================================================= */
+function stepTear(step){
+  const ui = stepView(step.title, '👆 レタスを タップして ちぎってね');
+  const wrap = h(`<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="tapme">${step.main}</div></div>`);
+  const bowl = vessel('bowl', []);
+  wrap.appendChild(bowl); ui.stage.appendChild(wrap);
+  const main = $('.tapme', wrap);
+  main.style.fontSize = 'min(28vw,120px)';
+  let n = 0;
+  dragger(main, {tap:hit, end:hit});
+  function hit(){
+    if(n >= step.taps) return;
+    if(n === 0) removeGuide();
+    n++; const p = n/step.taps; ui.meter(p); sfx.tear();
+    main.classList.remove('squash'); void main.offsetWidth; main.classList.add('squash');
+    main.style.transform = `scale(${1 - p*.75}) rotate(${rand(-12,12)}deg)`;
+    // ちぎれた はっぱが ボウルへ
+    const a = main.getBoundingClientRect(), b = bowl.mouth();
+    const f = document.createElement('div'); f.className = 'fx'; f.textContent = step.main;
+    f.style.cssText = `left:${a.left+a.width/2}px;top:${a.top+a.height/2}px;--d:.55s;--tx:${b.x-(a.left+a.width/2)+rand(-30,30)}px;--ty:${b.y-(a.top+a.height/2)}px;--fs:34px;--rot:${rand(-120,120)}deg`;
+    document.body.appendChild(f); setTimeout(()=>f.remove(), 600);
+    scope.later(()=>{ bowl.food.insertAdjacentHTML('beforeend', `<span class="e small" style="--rot:${rand(-40,40)|0}deg">${step.main}</span>`); }, 450);
+    if(n >= step.taps){ scope.later(()=>{ main.style.opacity = 0; }, 200); finishStep(ui.stage, 1500); }
+  }
+  guide(ui.stage, main, 'tap');
+}
+
+/* =========================================================
+   にぎる
+========================================================= */
+function stepShape(step){
+  const ui = stepView(step.title, '👏 タップして ぎゅっ ぎゅっ！');
+  const wrap = h(`<div class="hands"><span class="hand l">✋</span><div class="tapme">${step.main}</div><span class="hand r">✋</span></div>`);
+  ui.stage.appendChild(wrap);
+  const main = $('.tapme', wrap);
+  let n = 0;
+  dragger(wrap, {tap:hit, end:hit});
+  function hit(){
+    if(n >= step.taps) return;
+    if(n === 0) removeGuide();
+    n++; const p = n/step.taps; ui.meter(p); sfx.squish();
+    wrap.classList.add('clap'); scope.later(()=>wrap.classList.remove('clap'), 140);
+    main.classList.remove('squash'); void main.offsetWidth; main.classList.add('squash');
+    if(n >= step.taps){
+      scope.later(()=>{ main.textContent = step.to; burst(main, ['✨','⭐','💫'], 8); sfx.pop(); }, 160);
+      finishStep(ui.stage, 1500);
+    }
+  }
+  guide(ui.stage, main, 'tap');
+}
+
+/* =========================================================
+   やく・にる
+========================================================= */
+function stepCook(step){
+  const isOven = step.vessel === 'oven';
+  const ui = stepView(step.title, isOven ? '👆 あかい スイッチを おしてね' : '👆 あかい つまみを まわして ひを つけよう');
+  const rawList = Array.isArray(step.raw) ? step.raw : [step.raw];
+  const ves = vessel(step.vessel, rawList);
+  const top = h(`<div class="cooktop"></div>`);
+  top.appendChild(ves);
+  let flames = null;
+  if(!isOven){ const b = h(`<div class="burner"><div class="flames"><i></i><i></i><i></i><i></i><i></i></div></div>`); top.appendChild(b); flames = $('.flames', b); }
+  const knobWrap = h(`<div class="knob-wrap"><button class="knob" aria-label="ひを つける"></button><span class="knob-label">${isOven?'スイッチ':'ひ'}</span></div>`);
+  ui.stage.append(top, knobWrap);
+  const knob = $('.knob', knobWrap);
+  if(step.liquid && ves.liquid) ves.liquid.setAttribute('fill', step.liquid[0]);
+  if(step.pale) ves.food.querySelectorAll('.e').forEach(e=>e.classList.add('pale'));
+  const blob = $('.blob', ves);
+
+  let state = 'off', elapsed = 0, actionDone = !step.action, stirs = 0, stopLoop = null;
+  const time = step.time;
+
+  on(knob, 'click', ()=>{
+    if(state !== 'off') return;
+    removeGuide(); state = 'on';
+    knob.classList.add('on'); sfx.click(); sfx.whoosh();
+    if(flames) flames.classList.add('on');
+    if(ves.glow) ves.glow.setAttribute('opacity', '.55');
+    ui.hint(isOven ? 'ほかほか… まっててね' : (step.vessel==='pan' ? 'ジュージュー…' : 'ぐつぐつ…'));
+    stopLoop = step.vessel==='pan' ? loopNoise({freq:4500, q:.6, vol:.05}) : step.vessel==='pot' ? loopNoise({type:'lowpass', freq:400, vol:.06}) : loopNoise({type:'lowpass', freq:180, vol:.05});
+    scope.onEnd(()=>stopLoop && stopLoop());
+    if(step.vessel==='pan') ves.food.classList.add('sizzle');
+    if(step.vessel==='pot') ves.food.classList.add('bob');
+    scope.loop(tick);
+    scope.every(fx, 260);
+  });
+
+  function fx(){
+    if(state !== 'on' && state !== 'wait') return;
+    const s = ui.stage.getBoundingClientRect(), m = ves.mouth();
+    if(Math.random() < .6){
+      const p = document.createElement('div'); p.className = 'steam';
+      p.style.left = (m.x - s.left + rand(-m.w*.22, m.w*.22) - 15) + 'px';
+      p.style.top = (m.y - s.top - 20) + 'px';
+      ui.stage.appendChild(p); setTimeout(()=>p.remove(), 1700);
+    }
+    if(step.vessel === 'pot'){
+      const b = document.createElement('div'); b.className = 'bubble';
+      b.style.left = (m.x - s.left + rand(-m.w*.25, m.w*.25)) + 'px';
+      b.style.top = (m.y - s.top + rand(-4, 8)) + 'px';
+      ui.stage.appendChild(b); setTimeout(()=>b.remove(), 750); sfx.blip();
+    }
+  }
+
+  function tick(dt){
+    if(state === 'on'){
+      elapsed += dt; const p = Math.min(1, elapsed/time); ui.meter(p);
+      if(blob) blob.style.setProperty('--c', lerpColor(step.raw.blob, step.cooked, p));
+      if(step.liquid && ves.liquid) ves.liquid.setAttribute('fill', lerpColor(step.liquid[0], step.liquid[1], p));
+      if(step.pale) ves.food.querySelectorAll('.e').forEach(e=>{ e.style.filter = `saturate(${.25+p*.75}) brightness(${1.25-p*.25})`; });
+      if(!actionDone && p >= .5){ askAction(); }
+      if(p >= 1){ done(); return false; }
+    }
+  }
+
+  function askAction(){
+    state = 'wait';
+    const t = step.action === 'flip' ? 'ひっくりかえそう！' : 'まぜまぜ しよう！';
+    $('.say-text').textContent = t; speak(t);
+    ui.hint(step.action === 'flip' ? '👆 フライパンを タップしてね' : '👆 おなべを 3かい タップしてね');
+    if(step.action === 'stir'){ $('.v-content', ves).insertAdjacentHTML('beforeend', `<div class="stirrer"><span>🥄</span></div>`); }
+    guide(ui.stage, ves, 'tap');
+    dragger(ves, {tap:act, end:act});
+  }
+  function act(){
+    if(state !== 'wait') return;
+    removeGuide();
+    if(step.action === 'flip'){
+      ves.food.classList.remove('sizzle','flip'); void ves.food.offsetWidth; ves.food.classList.add('flip'); sfx.flip();
+      scope.later(()=>{ ves.food.classList.remove('flip'); ves.food.classList.add('sizzle'); resume(); }, 720);
+      state = 'busy';
+    } else {
+      const st = $('.stirrer', ves); st.classList.remove('spin'); void st.offsetWidth; st.classList.add('spin'); sfx.blip(); sfx.blip();
+      stirs++; burst(st, ['💫'], 1, 40);
+      if(stirs >= 3){ state = 'busy'; scope.later(()=>{ st.remove(); resume(); }, 600); }
+    }
+  }
+  function resume(){
+    actionDone = true; state = 'on';
+    $('.say-text').textContent = step.title;
+    ui.hint('もうすこし…');
+  }
+  function done(){
+    state = 'done';
+    if(stopLoop) stopLoop();
+    if(flames) flames.classList.remove('on');
+    if(ves.glow) ves.glow.setAttribute('opacity', '0');
+    knob.classList.remove('on');
+    ves.food.classList.remove('sizzle','bob');
+    if(step.done){ ves.setFood([step.done]); }
+    burst(ves.food, ['✨','⭐','🌟'], 8);
+    ui.hint('できあがり！');
+    finishStep(ui.stage, 1500);
+  }
+  guide(ui.stage, knob, 'tap');
+}
+
+/* =========================================================
+   いれる・かける
+========================================================= */
+function stepPour(step){
+  const ui = stepView(step.title, `👉 ${step.name}を うつわの うえまで うごかしてね`);
+  const ves = vessel(step.vessel, step.contents);
+  ui.stage.appendChild(ves);
+  if(step.liquid && ves.liquid) ves.liquid.setAttribute('fill', step.liquid[0]);
+  const item = h(`<div class="pour-item" role="button" aria-label="${step.name}">${step.item}<span class="tag">${step.name}</span></div>`);
+  ui.stage.appendChild(item);
+  const need = 2200; let amount = 0, pouring = false, auto = false, finished = false, offX = 0, offY = 0, tilt = 105, lastDrop = 0;
+
+  function home(){
+    const s = ui.stage.getBoundingClientRect();
+    return {x: s.width*.08, y: s.height*.04};
+  }
+  function setPos(x, y){ item.style.left = x+'px'; item.style.top = y+'px'; }
+  const h0 = home(); setPos(h0.x, h0.y);
+
+  function checkPour(){
+    const s = ui.stage.getBoundingClientRect(), r = item.getBoundingClientRect(), m = ves.mouth();
+    const cx = r.left + r.width/2, cy = r.top + r.height/2;
+    const over = Math.abs(cx - m.x) < m.w*.38 && cy < m.y && cy > m.y - s.height*.75;
+    tilt = cx <= m.x ? 105 : -105;
+    setPouring(over);
+  }
+  function setPouring(v){
+    if(pouring === v) return; pouring = v;
+    item.style.transform = v ? `rotate(${tilt}deg)` : '';
+  }
+  dragger(item, {
+    start(e){ if(auto||finished) return; removeGuide(); const r = item.getBoundingClientRect(); offX = e.clientX - r.left; offY = e.clientY - r.top; item.classList.remove('auto'); },
+    move(e){ if(auto||finished) return; const s = ui.stage.getBoundingClientRect(); setPos(e.clientX - s.left - offX, e.clientY - s.top - offY); checkPour(); },
+    end(){ if(auto||finished) return; setPouring(false); goHome(); },
+    tap(){ if(auto||finished) return; removeGuide(); autoPour(); },
+  });
+  function goHome(){ item.classList.add('auto'); const p = home(); setPos(p.x, p.y); scope.later(()=>item.classList.remove('auto'), 460); }
+  function autoPour(){
+    auto = true;
+    const s = ui.stage.getBoundingClientRect(), m = ves.mouth(), r = item.getBoundingClientRect();
+    item.classList.add('auto');
+    setPos(m.x - s.left - r.width*.95, m.y - s.top - r.height*1.55);
+    scope.later(()=>{ tilt = 105; setPouring(true); }, 460);
+    scope.later(()=>{ setPouring(false); if(!finished){ goHome(); auto = false; } }, 460 + 1150);
+  }
+  scope.loop(dt=>{
+    if(!pouring || finished) return;
+    amount += dt; const p = Math.min(1, amount/need); ui.meter(p);
+    if(step.liquid && ves.liquid) ves.liquid.setAttribute('fill', lerpColor(step.liquid[0], step.liquid[1], p));
+    const now = performance.now();
+    if(now - lastDrop > (step.drop.startsWith('#') ? 55 : 170)){ lastDrop = now; drop(); }
+    if(p >= 1){ finished = true; complete(); }
+  });
+  function drop(){
+    const s = ui.stage.getBoundingClientRect(), r = item.getBoundingClientRect(), m = ves.mouth();
+    const cx = r.left + r.width/2, cy = r.top + r.height/2, rad = r.height*.42, a = tilt*Math.PI/180;
+    const x = cx + rad*Math.sin(a), y = cy - rad*Math.cos(a);
+    const d = document.createElement('div');
+    if(step.drop.startsWith('#')){ d.className = 'drop'; d.style.background = step.drop; }
+    else { d.className = 'drop emo'; d.textContent = step.drop; }
+    d.style.left = (x - s.left - 6) + 'px'; d.style.top = (y - s.top) + 'px';
+    const fall = Math.max(20, m.y - y + rand(-6, 10));
+    d.style.setProperty('--fall', fall + 'px'); d.style.setProperty('--t', Math.min(.6, .25 + fall/900) + 's');
+    ui.stage.appendChild(d); setTimeout(()=>d.remove(), 650);
+    sfx.drip();
+  }
+  function complete(){
+    setPouring(false); goHome();
+    if(step.after) scope.later(()=>{ ves.setFood(step.after); burst(ves.food, ['✨','⭐'], 6); }, 300);
+    else burst(ves.food, ['✨','⭐'], 6);
+    finishStep(ui.stage, 1500);
+  }
+  scope.later(()=>guide(ui.stage, item, 'drag', ves), 300);
+}
+
+/* =========================================================
+   もりつけ
+========================================================= */
+function stepServe(){
+  const R = S.recipe;
+  const ui = stepView('おさらに もりつけよう！', '👇 りょうりを おさらへ うごかしてね');
+  ui.hideMeter();
+  const wrap = h(`<div class="serve-row"><div class="serve-dish home" role="button" aria-label="${R.name}">${R.dish}</div></div>`);
+  const plate = vessel('plate', []);
+  wrap.appendChild(plate); ui.stage.appendChild(wrap);
+  const dish = $('.serve-dish', wrap);
+  let ox = 0, oy = 0, done = false;
+  function over(e){ const m = plate.mouth(); return Math.hypot(e.clientX - m.x, e.clientY - m.y) < m.w*.45; }
+  dragger(dish, {
+    start(e){ if(done) return; removeGuide(); dish.classList.remove('home'); dish.style.transition = 'none'; ox = e.clientX; oy = e.clientY; },
+    move(e){ if(done) return; dish.style.transform = `translate(${e.clientX-ox}px,${e.clientY-oy}px) scale(1.05)`; plate.style.transform = over(e) ? 'scale(1.06)' : ''; },
+    end(e){ if(done) return; plate.style.transform = ''; if(over(e)) land(); else { dish.style.transition = 'transform .35s cubic-bezier(.3,1.5,.5,1)'; dish.style.transform = ''; scope.later(()=>dish.classList.add('home'), 360); } },
+    tap(){ if(done) return; removeGuide(); land(); },
+  });
+  function land(){
+    done = true; dish.classList.remove('home');
+    const a = dish.getBoundingClientRect(), m = plate.mouth();
+    dish.style.transition = 'transform .4s ease-in, opacity .2s .35s';
+    const cur = new DOMMatrix(getComputedStyle(dish).transform);
+    dish.style.transform = `translate(${cur.m41 + m.x - (a.left + a.width/2)}px,${cur.m42 + m.y - (a.top + a.height/2)}px) scale(.6)`;
+    scope.later(()=>{ dish.style.opacity = 0; plate.setFood([R.dish]); sfx.snap(); burst(plate.food, ['✨','⭐','💫'], 8); finishStep(ui.stage, 1500); }, 400);
+  }
+  guide(ui.stage, dish, 'drag', plate);
+}
+
+/* =========================================================
+   テーブル → いただきます → ごちそうさま
+========================================================= */
+const SLOTS = {
+  side: {cls:'plate',   x:24, y:30, w:30, fs:1.55},
+  drink:{cls:'coaster', x:76, y:24, w:20, fs:1.3},
+  main: {cls:'plate',   x:45, y:68, w:44, fs:2.3},
+  tool: {cls:'napkin',  x:87, y:67, w:12, fs:1.1},
+};
+function stepTable(){
+  const R = S.recipe;
+  const title = 'テーブルに ならべよう！';
+  const tv = h(`<section class="table-view">
+    <button class="say" type="button"><span class="say-ico" aria-hidden="true">🔊</span><span class="say-text">${title}</span></button>
+    <p class="hint">👉 おなじ かたちの ところへ おいてね</p>
+    <div class="mat"></div>
+    <div class="tray"></div>
+  </section>`);
+  view.innerHTML = ''; view.appendChild(tv); speak(title);
+  on($('.say', tv), 'click', ()=>speak($('.say-text', tv).textContent));
+  const mat = $('.mat', tv), tray = $('.tray', tv), ghost = $('#ghost');
+  const items = [
+    {id:'main', e:R.dish, n:R.name},
+    {id:'side', e:R.table.side[0], n:R.table.side[1]},
+    {id:'drink', e:R.table.drink[0], n:R.table.drink[1]},
+    {id:'tool', e:R.table.tool[0], n:R.table.tool[1]},
+  ];
+  const slotEls = {};
+  items.forEach(it=>{
+    const c = SLOTS[it.id];
+    const s = h(`<div class="slot ${c.cls}" style="left:${c.x}%;top:${c.y}%;width:${c.w}%"><span class="food shadow" style="font-size:${c.fs}em${it.id==='tool'?';transform:rotate(-10deg)':''}">${it.e}</span></div>`);
+    mat.appendChild(s); slotEls[it.id] = s;
+  });
+  const order = [...items].sort(()=>Math.random()-.5);
+  let placed = 0;
+  order.forEach(it=>{
+    const t = h(`<div class="token" role="button" aria-label="${it.n}"><span class="te">${it.e}</span><span class="tl">${it.n}</span></div>`);
+    tray.appendChild(t);
+    dragger(t, {
+      start(e){ t.classList.add('lifted'); ghost.textContent = it.e; ghost.style.display = 'block'; moveG(e); sfx.pop(); },
+      move(e){ moveG(e); const hit = slotAt(e); Object.values(slotEls).forEach(s=>s.classList.toggle('hot', s===hit && !s.dataset.full)); },
+      end(e){
+        ghost.style.display = 'none'; t.classList.remove('lifted');
+        Object.values(slotEls).forEach(s=>s.classList.remove('hot'));
+        const hit = slotAt(e);
+        if(!hit) return;
+        if(hit === slotEls[it.id]){ put(it, t); }
+        else if(!hit.dataset.full){ hit.classList.remove('wrong'); void hit.offsetWidth; hit.classList.add('wrong'); sfx.boing(); speak('そこじゃ ないよ'); }
+      },
+      tap(){ const s = slotEls[it.id]; s.classList.remove('glow'); void s.offsetWidth; s.classList.add('glow'); speak(it.n + ' は ここだよ'); sfx.pop(); },
+    });
+  });
+  function moveG(e){ ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; }
+  function slotAt(e){
+    let best = null, bd = 1e9;
+    Object.values(slotEls).forEach(s=>{
+      const r = s.getBoundingClientRect(), pad = 24;
+      if(e.clientX > r.left-pad && e.clientX < r.right+pad && e.clientY > r.top-pad && e.clientY < r.bottom+pad){
+        const d = Math.hypot(e.clientX-(r.left+r.width/2), e.clientY-(r.top+r.height/2)); if(d < bd){ bd = d; best = s; }
+      }
+    });
+    return best;
+  }
+  function put(it, t){
+    const s = slotEls[it.id]; s.dataset.full = '1';
+    $('.food', s).classList.remove('shadow');
+    t.classList.add('used'); sfx.snap(); burst(s, ['✨','⭐'], 4, 60);
+    placed++;
+    if(placed === items.length){
+      S.idx = S.flow.length; header();
+      scope.later(ready, 500);
+    }
+  }
+  function ready(){
+    tray.innerHTML = '';
+    const btn = h(`<button class="itadaki">いただきます！</button>`);
+    tray.appendChild(btn);
+    $('.say-text', tv).textContent = 'じゅんび できたね！';
+    $('.hint', tv).textContent = '';
+    speak('じゅんび できたね！ いただきます しよう');
+    sfx.chime();
+    on(btn, 'click', ()=>{ speak('いただきます！'); sfx.fanfare(); btn.remove(); eat(); });
+  }
+  function eat(){
+    $('.say-text', tv).textContent = 'めしあがれ！';
+    $('.hint', tv).textContent = '👆 ぜんぶ タップして たべてね（のみものも）';
+    const EAT = ['main','side','drink'];
+    let eaten = 0;
+    EAT.forEach(id=>{
+      const s = slotEls[id], food = $('.food', s), max = {main:6, side:4, drink:3}[id]; let bites = 0;
+      const name = items.find(x=>x.id===id).n;
+      s.classList.add('edible');
+      on(s, 'click', ()=>{
+        if(bites >= max) return;
+        bites++;
+        if(id === 'drink'){
+          sfx.gulp();
+          food.style.transition = 'transform .2s';
+          food.style.transform = `scale(${1 - bites/max*.45})`;
+          burst(s, ['💧','😋'], 1, 40);
+        } else {
+          sfx.munch();
+          const ang = rand(0, Math.PI*2), rad = 26 - bites*2.6;
+          const b = document.createElement('span'); b.className = 'bite';
+          const size = id==='main' ? 30 : 34;
+          b.style.cssText = `left:${50+Math.cos(ang)*rad}%;top:${50+Math.sin(ang)*rad}%;width:${size}%;height:${size}%`;
+          s.appendChild(b);
+          burst(s, ['😋','✨','💕'], 1, 50);
+        }
+        if(bites >= max){
+          s.classList.remove('edible');
+          scope.later(()=>{ food.classList.add('gone'); s.querySelectorAll('.bite').forEach(x=>x.remove()); burst(s, ['✨','⭐'], 5); }, 200);
+          eaten++;
+          if(eaten === EAT.length){ scope.later(finishAll, 1100); }
+          else {
+            const left = EAT.filter(k=>!$('.food', slotEls[k]).classList.contains('gone') && k!==id).map(k=>items.find(x=>x.id===k).n);
+            speak(`${name}、 ${id==='drink'?'のみおわった':'たべおわった'}ね！ つぎは ${left.join(' と ')}`);
+            $('.hint', tv).textContent = `👆 あと ${left.join('・')}`;
+          }
+        }
+      });
+    });
+    guide(tv, slotEls.main, 'tap');
+    scope.later(removeGuide, 2500);
+  }
+}
+function finishAll(){
+  const R = S.recipe;
+  if(!stamps.includes(R.id)){ stamps.push(R.id); save('omamagoto-stamps', stamps); }
+  confetti(70); sfx.fanfare();
+  speak('ごちそうさまでした！ ' + R.name + '、 おいしかったね');
+  const f = h(`<div class="finish" role="dialog" aria-label="ごちそうさまでした">
+    <div class="finish-card">
+      <div class="finish-stamp" aria-hidden="true">💮</div>
+      <div class="finish-title">ごちそうさまでした！</div>
+      <div class="finish-sub">${R.name}の スタンプを もらったよ</div>
+      <div class="finish-btns">
+        <button class="big-btn main" data-a="again">もういちど つくる</button>
+        <button class="big-btn sub" data-a="home">ほかの りょうりを えらぶ</button>
+      </div>
+    </div>
+  </div>`);
+  document.body.appendChild(f);
+  f.addEventListener('click', e=>{
+    const a = e.target.closest('[data-a]'); if(!a) return;
+    sfx.pop(); f.remove();
+    if(a.dataset.a === 'again') startRecipe(R.id); else showHome();
+  });
+  scope.onEnd(()=>f.remove());
+}
+
+/* オフラインでも あそべるように */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+}
+showHome();
+</script>
+</body>
+</html>
