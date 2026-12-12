@@ -225,6 +225,8 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radi
 .stirrer{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none}
 .stirrer span{position:absolute;font-size:.9em;transform:translate(.25em,-.9em) rotate(-20deg)}
 .stirrer.spin{animation:spin .6s ease-in-out}
+.stirrer.mixer{top:30%;z-index:2}
+.stirrer.mixer span{font-size:1.1em;transform:translate(-.1em,-1em) rotate(10deg)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .vessel.squish{animation:squish .25s}
 @keyframes squish{40%{transform:scale(1.07,.92)}}
@@ -294,6 +296,10 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radi
 .drop{position:absolute;z-index:2;width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;pointer-events:none;animation:fall var(--t,.45s) ease-in forwards;box-shadow:0 0 0 1.5px rgba(0,0,0,.08)}
 .drop.emo{width:auto;height:auto;font-size:26px;box-shadow:none;border-radius:0}
 @keyframes fall{to{transform:translateY(var(--fall));opacity:.6}}
+
+/* もりつけた りょうりは そのままの おおきさ */
+.vessel.serve-plate .v-food .e{font-size:min(30vw,120px);filter:drop-shadow(0 4px 3px rgba(0,0,0,.15))}
+.vessel.serve-plate .v-content{top:46%}
 
 /* おにぎり */
 .scoop-col{display:flex;align-items:flex-end;justify-content:center;gap:2vw;width:100%}
@@ -566,7 +572,8 @@ function rollSVG(p){
   const sheet = sx < 186 ? `<rect x="${sx-8}" y="24" width="${190-sx+8}" height="62" rx="6" fill="#F9D85A"/><g fill="#EDB938" opacity=".7"><circle cx="${Math.min(176, sx+20)}" cy="44" r="4"/><circle cx="${Math.min(180, sx+44)}" cy="66" r="5"/><circle cx="170" cy="40" r="3"/></g>` : '';
   return `<svg class="ico" style="width:2.9em;height:1.6em" viewBox="0 0 200 110" aria-hidden="true">${sheet}
     <rect x="10" y="14" width="${rw}" height="82" rx="14" fill="#F5C936" stroke="#E2A91E" stroke-width="2.5"/>${layers}
-    <rect x="16" y="20" width="${Math.max(8, rw*.4)}" height="8" rx="4" fill="#FFF1B0" opacity=".9"/></svg>`;
+    <rect x="16" y="20" width="${Math.max(8, rw*.4)}" height="8" rx="4" fill="#FFF1B0" opacity=".9"/>
+    <g stroke-linecap="round"><path d="M${sx-6} 62 L${sx+64} -40" stroke="#9A5530" stroke-width="7"/><path d="M${sx+4} 70 L${sx+80} -30" stroke="#B5683D" stroke-width="7"/><path d="M${sx+40} -12 L${sx+64} -40 M${sx+52} -2 L${sx+80} -30" stroke="#D84A3A" stroke-width="8"/></g></svg>`;
 }
 
 function ic(x){
@@ -631,14 +638,15 @@ const RECIPES = [
   { id:'onigiri', name:'おにぎり', dish:'🍙', tint:'#3C9A6B',
     steps:[
       {type:'pour', title:'てに しおを ふろう！', item:'🧂', name:'しお', vessel:'palm', contents:[], drop:'#FFFFFF', hint:'👉 しおを てのひらの うえまで うごかしてね'},
-      {type:'scoop', title:'すいはんきから ごはんを とろう！', scoops:2},
+      {type:'scoop', title:'すいはんきから ごはんを とろう！', scoops:5},
       {type:'choose', title:'なかに いれる ぐを えらぼう！', options:[['sake','しゃけ'],['ume','うめぼし'],['tuna','ツナマヨ'],['konbu','こんぶ']]},
       {type:'shape', title:'ぎゅっ ぎゅっ にぎろう！', main:'@ricefill', to:':onigiri-rice:', taps:6},
       {type:'wrap', title:'のりを まこう！'},
       {type:'crack', title:'たまごやきも つくろう！ たまごを わろう！', eggs:2, taps:3},
+      {type:'mix', title:'おはしで たまごを まぜよう！', items:[':yolk:',':yolk:'], color:'#FBD34D', taps:8, tool:'🥢', hint:'👆 ボウルを タップして まぜまぜ'},
       {type:'pour', title:'たまごを フライパンに ながそう！', item:':egg-bowl:', name:'たまご', vessel:'sqpan', contents:[], drop:'#FBD34D', after:[{blob:'#FBE07A', square:true}], fill:true, hint:'👉 ボウルを フライパンの うえまで うごかしてね'},
       {type:'cook', title:'たまごを やこう！', vessel:'sqpan', raw:{blob:'#FBE07A', square:true}, cooked:'#F4C430', time:3600},
-      {type:'roll', title:'くるくる まこう！', rolls:3},
+      {type:'roll', title:'おはしで くるくる まこう！', rolls:3},
     ],
     table:{side:[':tamagoyaki:','たまごやき'], drink:['🍵','おちゃ'], tool:['🥢','おはし']}},
 ];
@@ -1071,11 +1079,12 @@ function stepCut(step){
    こねる・まぜる
 ========================================================= */
 function stepMix(step){
-  const ui = stepView(step.title, '👆 ボウルを ポンポン たたいてね');
+  const ui = stepView(step.title, step.hint || '👆 ボウルを ポンポン たたいてね');
   const bowl = vessel('bowl', []);
   bowl.food.innerHTML = `<span class="blob" style="--c:${step.color};position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0)"></span>` + contentHTML(step.items);
   ui.stage.appendChild(bowl);
   const blob = $('.blob', bowl), items = [...bowl.food.querySelectorAll('.e')];
+  if(step.tool) $('.v-content', bowl).insertAdjacentHTML('beforeend', `<div class="stirrer mixer"><span>${step.tool}</span></div>`);
   let n = 0;
   dragger(bowl, {tap:hit, end:hit});
   function hit(){
@@ -1084,6 +1093,7 @@ function stepMix(step){
     n++; const p = n/step.taps; ui.meter(p);
     bowl.classList.remove('squish'); void bowl.offsetWidth; bowl.classList.add('squish');
     sfx.squish();
+    if(step.tool){ const st = $('.mixer', bowl); st.classList.remove('spin'); void st.offsetWidth; st.classList.add('spin'); sfx.blip(); }
     items.forEach((it,i)=>{ it.style.opacity = 1 - p; it.style.transform = `translate(${rand(-.15,.15)}em,${rand(-.1,.1)}em) rotate(${rand(-60,60)}deg) scale(${1-p*.6})`; });
     blob.style.transform = `translate(-50%,-50%) scale(${.2 + p*.8}) rotate(${rand(-10,10)}deg)`;
     burst(bowl.food, ['✨','💫','⭐'], 2, 60);
@@ -1372,12 +1382,12 @@ function stepScoop(step){
     busy = true; load(false); sfx.squish();
     n++; ui.meter(n/step.scoops);
     palm.setFood([':rice-mound:']);
-    if(n < step.scoops) $('.e', palm.food).classList.add('small');
+    $('.e', palm.food).style.fontSize = (.45 + .8*n/step.scoops).toFixed(2) + 'em';
     palm.classList.remove('squish'); void palm.offsetWidth; palm.classList.add('squish');
     burst(palm.food, ['✨','💫'], 3, 40);
     goHome();
     if(n >= step.scoops) finishStep(ui.stage);
-    else { scope.later(()=>{ busy = false; }, 470); speak('もう いっかい'); }
+    else { scope.later(()=>{ busy = false; }, 470); speak(`あと ${step.scoops - n}かい`); }
   }
   scope.later(()=>guide(ui.stage, pad, 'drag', palm), 300);
 }
@@ -1487,7 +1497,7 @@ function stepCrack(step){
    たまごやきを まく
 ========================================================= */
 function stepRoll(step){
-  const ui = stepView(step.title, '👉 ゆびで ひだりから みぎへ シュッ！（タップでも OK）');
+  const ui = stepView(step.title, '👉 おはしで ひだりから みぎへ くるくる！（タップでも OK）');
   const pan = vessel('sqpan', []);
   const top = h(`<div class="cooktop"></div>`); top.appendChild(pan);
   ui.stage.appendChild(top);
@@ -1517,7 +1527,7 @@ function stepServe(){
   const ui = stepView('おさらに もりつけよう！', '👇 りょうりを おさらへ うごかしてね');
   ui.hideMeter();
   const wrap = h(`<div class="serve-row"><div class="serve-dish home" role="button" aria-label="${R.name}">${ic(dishOf(R))}</div></div>`);
-  const plate = vessel('plate', []);
+  const plate = vessel('plate', [], {cls:'serve-plate'});
   wrap.appendChild(plate); ui.stage.appendChild(wrap);
   const dish = $('.serve-dish', wrap);
   let ox = 0, oy = 0, done = false;
@@ -1533,7 +1543,7 @@ function stepServe(){
     const a = dish.getBoundingClientRect(), m = plate.mouth();
     dish.style.transition = 'transform .4s ease-in, opacity .2s .35s';
     const cur = new DOMMatrix(getComputedStyle(dish).transform);
-    dish.style.transform = `translate(${cur.m41 + m.x - (a.left + a.width/2)}px,${cur.m42 + m.y - (a.top + a.height/2)}px) scale(.6)`;
+    dish.style.transform = `translate(${cur.m41 + m.x - (a.left + a.width/2)}px,${cur.m42 + m.y - (a.top + a.height/2)}px)`;
     scope.later(()=>{ dish.style.opacity = 0; plate.setFood([dishOf(R)]); sfx.snap(); burst(plate.food, ['✨','⭐','💫'], 8); finishStep(ui.stage, 1500); }, 400);
   }
   guide(ui.stage, dish, 'drag', plate);
