@@ -565,6 +565,11 @@ ICONS[':egg-open:'] = `<g transform="rotate(-22 30 40)"><path d="M6 46 Q6 6 34 6
 ICONS[':egg-bowl:'] = `<ellipse cx="50" cy="44" rx="42" ry="13" fill="#D7E3EE"/><ellipse cx="50" cy="45" rx="37" ry="10" fill="#FBD34D"/><path d="M30 44 Q40 40 50 45 T70 44" stroke="#FFE68A" stroke-width="3" fill="none" stroke-linecap="round"/>
   <path d="M8 44 Q10 84 50 86 Q90 84 92 44 Q86 56 50 57 Q14 56 8 44Z" fill="#FFFFFF" stroke="#D7E3EE" stroke-width="2"/><path d="M22 66 Q34 76 50 78" stroke="#4FA3E3" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>`;
 ICONS[':yolk:'] = `<path d="M10 56 Q12 30 40 30 Q56 18 74 30 Q94 34 90 58 Q88 80 56 80 Q14 82 10 56Z" fill="#FFFFFF" opacity=".9"/><circle cx="50" cy="54" r="20" fill="#FFB52E"/><circle cx="50" cy="54" r="20" fill="none" stroke="#F09A12" stroke-width="2"/><ellipse cx="43" cy="47" rx="6" ry="4" fill="#FFE08A"/>`;
+/* きった たまごやき */
+const TSLICE = (x, y)=>`<g transform="translate(${x} ${y})"><rect x="22" y="2" width="12" height="50" rx="6" fill="#E9B526"/><rect x="0" y="0" width="30" height="52" rx="9" fill="#F7CF45" stroke="#E2A91E" stroke-width="2"/>
+  <path d="M15 28 Q15 24 18 24 Q22 24 22 29 Q22 35 15 35 Q8 35 8 27 Q8 18 16 18 Q25 18 25 28" fill="none" stroke="#E2A91E" stroke-width="2.4" stroke-linecap="round"/></g>`;
+ICONS[':tamagoyaki-cut:'] = `<ellipse cx="50" cy="84" rx="44" ry="7" fill="rgba(0,0,0,.08)"/>${TSLICE(6,28)}${TSLICE(35,24)}${TSLICE(64,28)}`;
+
 /* たまごやきを まく とちゅう（p: 0〜1） */
 function rollSVG(p){
   const rw = 26 + p*64, sx = 10 + rw;
@@ -647,8 +652,9 @@ const RECIPES = [
       {type:'pour', title:'たまごを フライパンに ながそう！', item:':egg-bowl:', name:'たまご', vessel:'sqpan', contents:[], drop:'#FBD34D', after:[{blob:'#FBE07A', square:true}], fill:true, hint:'👉 ボウルを フライパンの うえまで うごかしてね'},
       {type:'cook', title:'たまごを やこう！', vessel:'sqpan', raw:{blob:'#FBE07A', square:true}, cooked:'#F4C430', time:3600},
       {type:'roll', title:'おはしで くるくる まこう！', rolls:3},
+      {type:'cut', title:'たまごやきを きろう！', items:[[':tamagoyaki:','たまごやき',':tamagoyaki-cut:']], cuts:3, dest:'plate'},
     ],
-    table:{side:[':tamagoyaki:','たまごやき'], drink:['🍵','おちゃ'], tool:['🥢','おはし']}},
+    table:{side:[':tamagoyaki-cut:','たまごやき'], drink:['🍵','おちゃ'], tool:['🥢','おはし']}},
 ];
 const PRAISE = ['じょうず！','すごいね！','やったね！','いいね！','ばっちり！'];
 
@@ -1001,7 +1007,7 @@ const KNIFE = `<svg viewBox="0 0 40 120" aria-hidden="true"><rect x="12" y="0" w
 function stepCut(step){
   const ui = stepView(step.title, '👇 ゆびで うえから したへ シュッ！');
   const row = h(`<div class="cut-row"><div class="board"><div class="ing"></div><span class="ing-name"></span></div></div>`);
-  const bowl = vessel('bowl', [], {cls:'sm'});
+  const bowl = vessel(step.dest || 'bowl', [], {cls:'sm'});
   row.appendChild(bowl); ui.stage.appendChild(row);
   const board = $('.board', row), ingName = $('.ing-name', row);
   let item = 0, cuts = 0, busy = false, firstTouch = true;
@@ -1050,8 +1056,9 @@ function stepCut(step){
           sfx.pop();
           scope.later(()=>{
             const list = [...bowl.food.querySelectorAll('.e')].map(x=>x.dataset.k);
-            list.push(step.items[item][0]); bowl.setFood(list);
-            bowl.food.querySelectorAll('.e').forEach(x=>x.classList.add('small'));
+            list.push(step.items[item][2] || step.items[item][0]); bowl.setFood(list);
+            if(step.dest === 'plate') bowl.food.querySelectorAll('.e').forEach(x=>x.style.fontSize = '1.5em');
+            else bowl.food.querySelectorAll('.e').forEach(x=>x.classList.add('small'));
             bowl.classList.remove('squish'); void bowl.offsetWidth; bowl.classList.add('squish');
             item++;
             if(item < step.items.length){ busy = false; build(); speak(step.items[item][1] + ' も きろう'); }
