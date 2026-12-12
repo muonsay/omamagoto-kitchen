@@ -533,12 +533,13 @@ const FILLINGS = {
 };
 const RICE_MOUND = `<path d="M6 80 Q8 34 50 30 Q92 34 94 80 Q50 94 6 80Z" fill="#FFFFFF" stroke="#DDE2EA" stroke-width="2"/>${GRAINS}<ellipse cx="34" cy="46" rx="12" ry="5" fill="#fff" opacity=".8"/>`;
 const ONIGIRI = `<path d="M50 6 Q58 6 64 16 L92 68 Q99 86 80 92 L20 92 Q1 86 8 68 L36 16 Q42 6 50 6Z" fill="#FFFFFF" stroke="#DDE2EA" stroke-width="2"/>${GRAINS}`;
-const NORI_BAND = `<path d="M16 58 H84 L92 68 Q99 86 80 92 H20 Q1 86 8 68Z" fill="#1E2D23"/><path d="M20 64 H80" stroke="#36503F" stroke-width="2.5"/><path d="M14 74 H86" stroke="#2C4334" stroke-width="2"/>`;
+const NORI_BAND = `<path d="M27 33 Q50 38 73 33 L92 68 Q99 86 80 92 H20 Q1 86 8 68Z" fill="#1E2D23"/><path d="M27 33 Q50 38 73 33" fill="none" stroke="#0F1A13" stroke-width="2"/>
+  <g stroke="#36503F" stroke-width="2.4"><path d="M24 46 H76"/><path d="M18 58 H82"/><path d="M12 70 H88"/><path d="M8 82 H92"/></g><path d="M34 44 Q40 60 30 78" stroke="#4C6B57" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`;
 const placeF = (k, x, y, sc)=>`<g transform="translate(${x} ${y}) scale(${sc}) translate(-50 -52)">${FILLINGS[k]}</g>`;
 Object.keys(FILLINGS).forEach(k=>{
   ICONS[`:f-${k}:`] = FILLINGS[k];
   ICONS[`:ricefill-${k}:`] = RICE_MOUND + placeF(k, 50, 50, .5);
-  ICONS[`:onigiri-${k}:`] = ONIGIRI + NORI_BAND + placeF(k, 50, 34, .36);
+  ICONS[`:onigiri-${k}:`] = ONIGIRI + placeF(k, 50, 31, .3) + NORI_BAND;
 });
 ICONS[':rice-mound:'] = RICE_MOUND;
 ICONS[':onigiri-rice:'] = ONIGIRI;
@@ -555,6 +556,8 @@ ICONS[':egg-crack2:'] = EGG + `<path d="M20 52 L28 46 L36 54 L42 44 L48 52 L56 4
 ICONS[':egg-open:'] = `<g transform="rotate(-22 30 40)"><path d="M6 46 Q6 6 34 6 Q62 6 62 46 L56 40 L50 48 L44 40 L38 48 L32 40 L26 48 L20 40 L14 48Z" fill="#FFF4E2" stroke="#E6D3B2" stroke-width="2.5" stroke-linejoin="round"/></g>
   <g transform="rotate(22 70 40)"><path d="M40 46 L46 40 L52 48 L58 40 L64 48 L70 40 L76 48 L82 40 L88 46 Q90 78 64 80 Q40 78 40 46Z" fill="#FFF4E2" stroke="#E6D3B2" stroke-width="2.5" stroke-linejoin="round"/></g>
   <ellipse cx="50" cy="78" rx="12" ry="14" fill="#FFFFFF" opacity=".85"/><circle cx="50" cy="84" r="9" fill="#FFB52E"/><circle cx="47" cy="81" r="3" fill="#FFE08A"/>`;
+ICONS[':egg-bowl:'] = `<ellipse cx="50" cy="44" rx="42" ry="13" fill="#D7E3EE"/><ellipse cx="50" cy="45" rx="37" ry="10" fill="#FBD34D"/><path d="M30 44 Q40 40 50 45 T70 44" stroke="#FFE68A" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M8 44 Q10 84 50 86 Q90 84 92 44 Q86 56 50 57 Q14 56 8 44Z" fill="#FFFFFF" stroke="#D7E3EE" stroke-width="2"/><path d="M22 66 Q34 76 50 78" stroke="#4FA3E3" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>`;
 ICONS[':yolk:'] = `<path d="M10 56 Q12 30 40 30 Q56 18 74 30 Q94 34 90 58 Q88 80 56 80 Q14 82 10 56Z" fill="#FFFFFF" opacity=".9"/><circle cx="50" cy="54" r="20" fill="#FFB52E"/><circle cx="50" cy="54" r="20" fill="none" stroke="#F09A12" stroke-width="2"/><ellipse cx="43" cy="47" rx="6" ry="4" fill="#FFE08A"/>`;
 /* たまごやきを まく とちゅう（p: 0〜1） */
 function rollSVG(p){
@@ -633,6 +636,7 @@ const RECIPES = [
       {type:'shape', title:'ぎゅっ ぎゅっ にぎろう！', main:'@ricefill', to:':onigiri-rice:', taps:6},
       {type:'wrap', title:'のりを まこう！'},
       {type:'crack', title:'たまごやきも つくろう！ たまごを わろう！', eggs:2, taps:3},
+      {type:'pour', title:'たまごを フライパンに ながそう！', item:':egg-bowl:', name:'たまご', vessel:'sqpan', contents:[], drop:'#FBD34D', after:[{blob:'#FBE07A', square:true}], fill:true, hint:'👉 ボウルを フライパンの うえまで うごかしてね'},
       {type:'cook', title:'たまごを やこう！', vessel:'sqpan', raw:{blob:'#FBE07A', square:true}, cooked:'#F4C430', time:3600},
       {type:'roll', title:'くるくる まこう！', rolls:3},
     ],
@@ -1298,6 +1302,11 @@ function stepPour(step){
     if(!pouring || finished) return;
     amount += dt; const p = Math.min(1, amount/need); ui.meter(p);
     if(step.liquid && ves.liquid) ves.liquid.setAttribute('fill', lerpColor(step.liquid[0], step.liquid[1], p));
+    if(step.fill){ // ながしこんだ ぶんだけ ひろがる
+      let g = $('.blob', ves.food);
+      if(!g){ ves.setFood(step.after); g = $('.blob', ves.food); }
+      g.style.transform = `scale(${(.15 + p*.85).toFixed(3)})`;
+    }
     const now = performance.now();
     if(now - lastDrop > (step.drop.startsWith('#') ? 55 : 170)){ lastDrop = now; drop(); }
     if(p >= 1){ finished = true; complete(); }
@@ -1317,7 +1326,7 @@ function stepPour(step){
   }
   function complete(){
     setPouring(false); goHome();
-    if(step.after) scope.later(()=>{ ves.setFood(step.after); burst(ves.food, ['✨','⭐'], 6); }, 300);
+    if(step.after && !step.fill) scope.later(()=>{ ves.setFood(step.after); burst(ves.food, ['✨','⭐'], 6); }, 300);
     else burst(ves.food, ['✨','⭐'], 6);
     finishStep(ui.stage, 1500);
   }
