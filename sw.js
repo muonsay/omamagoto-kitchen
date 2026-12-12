@@ -1,5 +1,5 @@
 // バージョンを上げると、更新したアプリが配信されます
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = 'omamagoto-' + VERSION;
 const CORE = [
   './',
