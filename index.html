@@ -570,6 +570,14 @@ const TSLICE = (x, y)=>`<g transform="translate(${x} ${y})"><rect x="22" y="2" w
   <path d="M15 28 Q15 24 18 24 Q22 24 22 29 Q22 35 15 35 Q8 35 8 27 Q8 18 16 18 Q25 18 25 28" fill="none" stroke="#E2A91E" stroke-width="2.4" stroke-linecap="round"/></g>`;
 ICONS[':tamagoyaki-cut:'] = `<ellipse cx="50" cy="84" rx="44" ry="7" fill="rgba(0,0,0,.08)"/>${TSLICE(6,28)}${TSLICE(35,24)}${TSLICE(64,28)}`;
 
+/* きゅうす */
+ICONS[':kyusu:'] = `<path d="M74 54 Q86 46 96 30 Q99 27 97 34 Q90 52 78 64Z" fill="#5E7A40" stroke="#4A6232" stroke-width="2"/>
+  <path d="M18 56 L2 66" stroke="#4A3220" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="46" cy="60" rx="33" ry="28" fill="#6E8B4E" stroke="#4A6232" stroke-width="2.5"/>
+  <ellipse cx="46" cy="36" rx="20" ry="6" fill="#5E7A40" stroke="#4A6232" stroke-width="2"/><circle cx="46" cy="29" r="5" fill="#4A6232"/>
+  <ellipse cx="34" cy="54" rx="7" ry="11" fill="#fff" opacity=".25" transform="rotate(20 34 54)"/>
+  <path d="M18 68 Q46 78 74 68" stroke="#A9C27D" stroke-width="3" fill="none"/>`;
+
 /* たまごやきを まく とちゅう（p: 0〜1） */
 function rollSVG(p){
   const rw = 26 + p*64, sx = 10 + rw;
@@ -653,6 +661,7 @@ const RECIPES = [
       {type:'cook', title:'たまごを やこう！', vessel:'sqpan', raw:{blob:'#FBE07A', square:true}, cooked:'#F4C430', time:3600},
       {type:'roll', title:'おはしで くるくる まこう！', rolls:3},
       {type:'cut', title:'たまごやきを きろう！', items:[[':tamagoyaki:','たまごやき',':tamagoyaki-cut:']], cuts:3, dest:'plate'},
+      {type:'pour', title:'おちゃを いれよう！', item:':kyusu:', name:'きゅうす', vessel:'cup', contents:[], liquid:['rgba(168,191,90,0)','#A8BF5A'], drop:'#A8BF5A', hint:'👉 きゅうすを ゆのみの うえまで うごかしてね'},
     ],
     table:{side:[':tamagoyaki-cut:','たまごやき'], drink:['🍵','おちゃ'], tool:['🥢','おはし']}},
 ];
@@ -854,6 +863,11 @@ const VESSELS = {
     back:`<rect x="150" y="62" width="52" height="15" rx="7.5" fill="var(--wood-dark)"/><ellipse cx="86" cy="73" rx="84" ry="46" fill="var(--steel-dark)"/><ellipse cx="86" cy="70" rx="74" ry="38" fill="var(--steel)"/>`, front:`` },
   plate:{ cy:'54%', cw:'58%',
     back:`<ellipse cx="100" cy="86" rx="94" ry="44" fill="rgba(0,0,0,.12)"/><ellipse cx="100" cy="80" rx="94" ry="44" fill="var(--plate)" stroke="var(--plate-rim)" stroke-width="3"/><ellipse cx="100" cy="80" rx="64" ry="28" fill="none" stroke="var(--plate-rim)" stroke-width="3"/>`, front:`` },
+  cup:{ cy:'28%', cw:'40%',
+    back:`<ellipse cx="100" cy="36" rx="52" ry="13" fill="#D9E4D0"/><ellipse class="v-liquid" cx="100" cy="38" rx="45" ry="9" fill="transparent"/>`,
+    front:`<path d="M48 36 Q52 120 62 128 Q100 138 138 128 Q148 120 152 36 Q140 50 100 50 Q60 50 48 36Z" fill="#F1F5EC" stroke="#C9D6BE" stroke-width="2.5"/>
+      <path d="M52 76 Q100 90 148 76" stroke="#7FA65A" stroke-width="6" fill="none"/><path d="M56 96 Q100 108 144 96" stroke="#7FA65A" stroke-width="3" fill="none" opacity=".7"/>
+      <path d="M64 58 L68 112" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>` },
   sqpan:{ cx:'42%', cy:'52%', cw:'60%',
     back:`<rect x="150" y="60" width="52" height="15" rx="7.5" fill="var(--wood-dark)"/><path d="M16 30 H152 Q160 30 162 38 L172 108 Q172 118 162 118 H6 Q-4 118 -2 108 L8 38 Q10 30 16 30Z" fill="var(--steel-dark)"/><path d="M22 38 H146 L156 108 H10Z" fill="var(--steel)"/>`, front:`` },
   palm:{ cy:'62%', cw:'46%',
