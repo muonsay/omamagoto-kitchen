@@ -316,6 +316,9 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radi
 .choose-btn .cl{font-weight:900;font-size:13px;white-space:nowrap}
 .choose-btn.picked{transform:scale(1.1);box-shadow:0 0 0 4px var(--butter),0 4px 0 var(--shadow)}
 .choose-btn.dim{opacity:.35}
+.vessel .v-food .e.e[data-k=":gyoza3-raw:"]{font-size:1.45em}
+.gz-work{font-size:calc(var(--bw) * .62);line-height:1}
+.gz-work.squash{animation:squash .22s}
 .vessel.top-bowl .v-food .e{font-size:.78em;margin:0 -.1em;position:relative;z-index:1}
 /* めんは うつわいっぱいに */
 .v-food .e[data-k=":ramen-noodle:"]{font-size:2.3em}
@@ -638,6 +641,21 @@ ICONS[':ramen-noodle-bowl:'] = `<g fill="none" stroke-linecap="round" stroke-wid
   <path stroke="#F2C94C" d="M10 54 q3 -4 6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0"/>
   <path stroke="#E2B53A" d="M18 58 q3 -4 6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0"/>
   <path stroke="#F7D873" d="M24 38 q3 -4 6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0"/></g>`;
+/* ぎょうざ */
+const GZ_SKIN = `<circle cx="50" cy="52" r="40" fill="#FBF3E2" stroke="#E6D3B2" stroke-width="2.5"/><circle cx="50" cy="52" r="33" fill="none" stroke="#F3E7CF" stroke-width="2"/>`;
+ICONS[':gz-skin:'] = GZ_SKIN;
+ICONS[':gz-fill:'] = GZ_SKIN + `<ellipse cx="50" cy="52" rx="17" ry="12" fill="#D9978A"/><g fill="#6DB33F"><circle cx="44" cy="49" r="2.2"/><circle cx="55" cy="55" r="2"/><circle cx="52" cy="46" r="1.8"/></g><g fill="#C47A6E"><circle cx="47" cy="57" r="1.8"/><circle cx="58" cy="48" r="1.6"/></g>`;
+ICONS[':gz-fold:'] = `<path d="M10 66 A40 40 0 0 1 90 66 Z" fill="#FBF3E2" stroke="#E6D3B2" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 58 Q50 36 72 58" fill="none" stroke="#EADBBE" stroke-width="3"/>`;
+function gyozaSVG(x, y, sc, cooked, rot=0){
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})">
+    <path d="M-42 12 Q0 20 42 12 Q36 -24 0 -28 Q-36 -24 -42 12Z" fill="${cooked ? '#F3DDAE' : '#FBF3E2'}" stroke="${cooked ? '#D4A766' : '#E6D3B2'}" stroke-width="2.5"/>
+    ${cooked ? `<path d="M-42 12 Q0 20 42 12 Q40 2 36 0 Q0 8 -36 0 Q-40 2 -42 12Z" fill="#C9822E"/>` : ''}
+    <g fill="none" stroke="${cooked ? '#D4A766' : '#E2CFAA'}" stroke-width="2.4" stroke-linecap="round"><path d="M-24 -20 q4 6 0 12"/><path d="M-10 -26 q4 6 0 12"/><path d="M4 -27 q4 6 0 12"/><path d="M18 -23 q4 6 0 12"/></g></g>`;
+}
+ICONS[':gyoza-raw:'] = gyozaSVG(50, 56, 1, false);
+ICONS[':gyoza:'] = gyozaSVG(50, 56, 1, true);
+ICONS[':gyoza3:'] = `<ellipse cx="50" cy="80" rx="46" ry="9" fill="rgba(0,0,0,.08)"/>` + gyozaSVG(26, 62, .55, true, -8) + gyozaSVG(50, 66, .55, true, 0) + gyozaSVG(74, 62, .55, true, 8);
+ICONS[':gyoza3-raw:'] = gyozaSVG(26, 62, .55, false, -8) + gyozaSVG(50, 66, .55, false, 0) + gyozaSVG(74, 62, .55, false, 8);
 ICONS[':nori-sheet:'] = `<rect x="30" y="8" width="40" height="84" rx="3" fill="#1E2D23" transform="rotate(8 50 50)"/><g stroke="#36503F" stroke-width="2.5" transform="rotate(8 50 50)"><path d="M34 24 H66"/><path d="M34 42 H66"/><path d="M34 60 H66"/><path d="M34 78 H66"/></g>`;
 ICONS[':ramen:'] = `<rect x="56" y="12" width="20" height="34" rx="2" fill="#1E2D23" transform="rotate(14 66 30)"/>
   <path d="M4 46 H96 Q94 82 64 90 H36 Q6 82 4 46Z" fill="#2B3F6B"/><path d="M8 58 H92" stroke="#E8EEF7" stroke-width="3"/><path d="M12 66 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6" stroke="#E8EEF7" stroke-width="2" fill="none"/>
@@ -697,13 +715,17 @@ const RECIPES = [
       {type:'cook', title:'たまごを ゆでよう！', vessel:'pot', raw:['🥚','🥚'], liquid:['#CFE6F2','#E6EEF2'], done:':egg-boiled:', time:3600},
       {type:'cut', title:'ゆでたまごを はんぶんに きろう！', items:[[':egg-boiled:','ゆでたまご',':ajitama:']], cuts:1, dest:'plate'},
       {type:'cut', title:'チャーシューを きろう！', items:[[':chashu-block:','チャーシュー',':chashu:']], cuts:3, dest:'plate'},
+      {type:'cut', title:'ぎょうざの キャベツを きろう！', items:[[':lettuce:','キャベツ']], cuts:3},
+      {type:'mix', title:'ぎょうざの あんを こねよう！', items:['🥩',':lettuce:'], color:'#D9978A', taps:8},
+      {type:'gyoza', title:'ぎょうざを つつもう！', count:3},
+      {type:'cook', title:'ぎょうざを やこう！', vessel:'pan', raw:[':gyoza3-raw:'], done:':gyoza3:', time:4000},
       {type:'cook', title:'めんを ゆでよう！', vessel:'pot', raw:[':ramen-noodle:'], liquid:['#CFE6F2','#E6EEF2'], action:'stir', time:3800},
       {type:'pour', title:'どんぶりに たれを いれよう！', item:':tare:', name:'たれ', vessel:'bowl', contents:[], liquid:['rgba(90,46,18,0)','#6E3A18'], drop:'#5A2E12', hint:'👉 たれを どんぶりの うえまで うごかしてね'},
       {type:'pour', title:'スープを いれよう！', item:':ladle:', name:'スープ', vessel:'bowl', contents:[], liquid:['#6E3A18','#C98A3E'], drop:'#E3B15F', hint:'👉 おたまを どんぶりの うえまで うごかしてね'},
       {type:'pour', title:'めんを いれよう！', item:':tebo:', name:'めん', vessel:'bowl', contents:[], liquid:['#C98A3E','#C98A3E'], drop:'#F2E7C4', after:[':ramen-noodle-bowl:'], hint:'👉 めんを どんぶりの うえまで うごかしてね'},
       {type:'topping', title:'ぐを のせよう！', base:[':ramen-noodle-bowl:'], liquid:'#C98A3E', items:[[':chashu1:','チャーシュー'],[':ajitama1:','たまご'],['🍥','なると'],[':negi:','ねぎ'],[':nori-sheet:','のり']]},
     ],
-    table:{side:['🥟','ぎょうざ'], drink:['🍵','おちゃ'], tool:['🥢','おはし']}},
+    table:{side:[':gyoza3:','ぎょうざ'], drink:['🍵','おちゃ'], tool:['🥢','おはし']}},
   { id:'udon', name:'うどん', dish:':udon:', tint:'var(--plum)',
     steps:[
       {type:'cut', title:'ねぎと あぶらあげを きろう！', items:[[':negi:','ねぎ'],[':aburaage:','あぶらあげ']], cuts:2},
@@ -1078,7 +1100,7 @@ function nextStep(){ S.idx++; runStep(); }
 function runStep(){
   newScope(); removeGuide(); header();
   const st = S.flow[S.idx];
-  ({cut:stepCut, mix:stepMix, tear:stepTear, shape:stepShape, cook:stepCook, pour:stepPour, scoop:stepScoop, choose:stepChoose, wrap:stepWrap, crack:stepCrack, roll:stepRoll, stack:stepStack, topping:stepTopping, serve:stepServe, table:stepTable})[st.type](st);
+  ({cut:stepCut, mix:stepMix, tear:stepTear, shape:stepShape, cook:stepCook, pour:stepPour, scoop:stepScoop, choose:stepChoose, wrap:stepWrap, crack:stepCrack, roll:stepRoll, stack:stepStack, topping:stepTopping, gyoza:stepGyoza, serve:stepServe, table:stepTable})[st.type](st);
 }
 
 /* 1つの こうていの ひながた */
@@ -1662,6 +1684,46 @@ function stepTopping(step){
     grid.appendChild(b);
   });
   guide(ui.stage, grid.firstElementChild, 'tap');
+}
+
+/* =========================================================
+   ぎょうざを つつむ
+========================================================= */
+function stepGyoza(step){
+  const ui = stepView(step.title, '👆 かわを タップして つつもう');
+  const row = h(`<div class="cut-row"><div class="board"><div class="gz-work"></div><span class="ing-name">ぎょうざの かわ</span></div></div>`);
+  const plate = vessel('plate', [], {cls:'sm'});
+  row.appendChild(plate); ui.stage.appendChild(row);
+  const board = $('.board', row), work = $('.gz-work', row);
+  const frames = [':gz-skin:', ':gz-fill:', ':gz-fold:', ':gyoza-raw:'];
+  const hints = ['👆 かわを タップして つつもう', '👆 はんぶんに たたもう', '👆 ひだを つけよう'];
+  let made = 0, t = 0, busy = false;
+  work.innerHTML = ic(frames[0]);
+  dragger(board, {tap:hit, end:hit});
+  function hit(){
+    if(busy || made >= step.count) return;
+    if(made === 0 && t === 0) removeGuide();
+    t++; work.innerHTML = ic(frames[t]);
+    work.classList.remove('squash'); void work.offsetWidth; work.classList.add('squash');
+    [sfx.squish, sfx.pop, sfx.snap][t-1]();
+    ui.meter((made*3 + t)/(step.count*3));
+    if(t < 3){ ui.hint(hints[t]); return; }
+    busy = true; burst(work, ['✨'], 3, 40);
+    scope.later(()=>{
+      const a = work.getBoundingClientRect(), m = plate.mouth();
+      const f = document.createElement('div'); f.className = 'fx'; f.innerHTML = ic(':gyoza-raw:');
+      f.style.cssText = `left:${a.left+a.width/2}px;top:${a.top+a.height/2}px;--d:.45s;--tx:${m.x-(a.left+a.width/2)}px;--ty:${m.y-(a.top+a.height/2)}px;--fs:60px;--rot:0deg`;
+      document.body.appendChild(f); setTimeout(()=>f.remove(), 470);
+      work.innerHTML = '';
+      scope.later(()=>{
+        plate.food.insertAdjacentHTML('beforeend', `<span class="e" style="font-size:1.7em;margin:0 -.45em;--rot:${rand(-12,12)|0}deg">${ic(':gyoza-raw:')}</span>`);
+        sfx.snap(); made++; t = 0;
+        if(made >= step.count) finishStep(ui.stage);
+        else { work.innerHTML = ic(frames[0]); busy = false; ui.hint(hints[0]); speak(`あと ${step.count - made}こ`); }
+      }, 420);
+    }, 450);
+  }
+  guide(ui.stage, board, 'tap');
 }
 
 /* =========================================================
