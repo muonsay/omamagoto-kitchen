@@ -77,6 +77,9 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radi
 }
 .round-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shadow)}
 .round-btn[hidden]{visibility:hidden;display:grid}
+.bar-btns{display:flex;gap:8px;flex-shrink:0}
+.round-btn.off{position:relative;opacity:.55;background:var(--grout)}
+.round-btn.off::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#E2574C;transform:rotate(-45deg)}
 .bar-mid{flex:1;text-align:center;min-width:0}
 .bar-title{font-weight:900;font-size:20px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dots{display:flex;gap:7px;justify-content:center;margin-top:5px;min-height:12px}
@@ -391,7 +394,10 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radi
   <header class="bar">
     <button class="round-btn" id="homeBtn" aria-label="メニューに もどる" hidden>🏠</button>
     <div class="bar-mid"><div class="bar-title" id="barTitle"></div><div class="dots" id="dots"></div></div>
-    <button class="round-btn" id="soundBtn" aria-label="おと">🔊</button>
+    <div class="bar-btns">
+      <button class="round-btn" id="sfxBtn" aria-label="こうかおん">🔔</button>
+      <button class="round-btn" id="voiceBtn" aria-label="よみあげ">🗣️</button>
+    </div>
   </header>
   <main id="view"></main>
 </div>
@@ -466,7 +472,10 @@ const PRAISE = ['じょうず！','すごいね！','やったね！','いいね
 ========================================================= */
 function load(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-let soundOn = load('omamagoto-sound', true);
+// こうかおん と よみあげ は べつべつに オン/オフ（むかしの 'omamagoto-sound' を はじめの あたいに つかう）
+const legacySound = load('omamagoto-sound', true);
+let sfxOn = load('omamagoto-sfx', legacySound);
+let voiceOn = load('omamagoto-voice', legacySound);
 let stamps = load('omamagoto-stamps', []);
 
 /* =========================================================
@@ -484,7 +493,7 @@ function ac(){
   return AC;
 }
 function tone({type='sine', f0=440, f1=0, dur=.15, vol=.15, delay=0}){
-  if(!soundOn) return; const a = ac(); if(!a) return;
+  if(!sfxOn) return; const a = ac(); if(!a) return;
   const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t);
   if(f1) o.frequency.exponentialRampToValueAtTime(f1, t+dur);
@@ -492,20 +501,23 @@ function tone({type='sine', f0=440, f1=0, dur=.15, vol=.15, delay=0}){
   o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.03);
 }
 function noise({dur=.1, vol=.2, type='highpass', freq=2000, q=1, delay=0}){
-  if(!soundOn) return; const a = ac(); if(!a) return;
+  if(!sfxOn) return; const a = ac(); if(!a) return;
   const t = a.currentTime + delay, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
   s.buffer = NOISE; f.type = type; f.frequency.value = freq; f.Q.value = q;
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
   s.connect(f).connect(g).connect(a.destination); s.start(t, Math.random()*.5); s.stop(t+dur+.02);
 }
 function loopNoise({type='bandpass', freq=4000, q=1, vol=.05}){
-  if(!soundOn) return ()=>{}; const a = ac(); if(!a) return ()=>{};
+  if(!sfxOn) return ()=>{}; const a = ac(); if(!a) return ()=>{};
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
   s.buffer = NOISE; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q;
   g.gain.setValueAtTime(.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(vol, a.currentTime+.3);
   s.connect(f).connect(g).connect(a.destination); s.start();
-  return ()=>{ try{ g.gain.cancelScheduledValues(a.currentTime); g.gain.setValueAtTime(g.gain.value, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime+.25); s.stop(a.currentTime+.3); }catch(e){} };
+  const stop = ()=>{ activeLoops.delete(stop); try{ g.gain.cancelScheduledValues(a.currentTime); g.gain.setValueAtTime(g.gain.value, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime+.25); s.stop(a.currentTime+.3); }catch(e){} };
+  activeLoops.add(stop);
+  return stop;
 }
+const activeLoops = new Set();
 const sfx = {
   chop(){ noise({dur:.05, vol:.35, freq:2600}); tone({type:'triangle', f0:190, f1:80, dur:.12, vol:.28}); },
   pop(){ tone({f0:520, f1:980, dur:.1, vol:.18}); },
@@ -529,7 +541,7 @@ let jaVoice = null;
 function pickVoice(){ try{ const vs = speechSynthesis.getVoices(); jaVoice = vs.find(v=>/^ja/i.test(v.lang)) || null; }catch(e){} }
 if('speechSynthesis' in window){ pickVoice(); try{ speechSynthesis.onvoiceschanged = pickVoice; }catch(e){} }
 function speak(text){
-  if(!soundOn) return;
+  if(!voiceOn) return;
   try{
     const s = window.speechSynthesis; if(!s) return;
     s.cancel();
@@ -688,16 +700,24 @@ function header(){
   $('#barTitle').textContent = S.recipe ? S.recipe.name : '';
   const dots = $('#dots'); dots.innerHTML = '';
   if(S.recipe) S.flow.forEach((_,i)=>{ const d = document.createElement('span'); d.className = 'dot' + (i<S.idx?' done':i===S.idx?' now':''); dots.appendChild(d); });
-  $('#soundBtn').textContent = soundOn ? '🔊' : '🔈';
-  $('#soundBtn').setAttribute('aria-label', soundOn ? 'おとを けす' : 'おとを だす');
+  const sb = $('#sfxBtn'), vb = $('#voiceBtn');
+  sb.classList.toggle('off', !sfxOn); sb.setAttribute('aria-pressed', sfxOn);
+  sb.setAttribute('aria-label', sfxOn ? 'こうかおんを けす' : 'こうかおんを だす');
+  vb.classList.toggle('off', !voiceOn); vb.setAttribute('aria-pressed', voiceOn);
+  vb.setAttribute('aria-label', voiceOn ? 'よみあげを けす' : 'よみあげを だす');
 }
 $('#homeBtn').addEventListener('click', ()=>{ sfx.pop(); showHome(); });
-$('#soundBtn').addEventListener('click', ()=>{
-  soundOn = !soundOn; save('omamagoto-sound', soundOn);
-  if(!soundOn){ try{ speechSynthesis.cancel(); }catch(e){} }
-  header(); if(soundOn){ sfx.pop(); speak('おとが でるよ'); }
+$('#sfxBtn').addEventListener('click', ()=>{
+  sfxOn = !sfxOn; save('omamagoto-sfx', sfxOn);
+  if(!sfxOn) [...activeLoops].forEach(stop=>stop());
+  header(); if(sfxOn) sfx.pop();
 });
-document.addEventListener('pointerdown', ()=>{ if(soundOn) ac(); }, {once:true});
+$('#voiceBtn').addEventListener('click', ()=>{
+  voiceOn = !voiceOn; save('omamagoto-voice', voiceOn);
+  if(!voiceOn){ try{ speechSynthesis.cancel(); }catch(e){} }
+  header(); if(voiceOn) speak('よみあげ するよ');
+});
+document.addEventListener('pointerdown', ()=>{ if(sfxOn) ac(); }, {once:true});
 
 /* =========================================================
    がめん：メニュー
