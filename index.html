@@ -311,6 +311,12 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radi
 .vessel.serve-plate .v-content{top:46%}
 
 /* おにぎり */
+.drain-col{display:flex;align-items:flex-end;justify-content:center;gap:2vw;width:100%;margin-top:auto}
+.drain-col .vessel{--vw:min(46vw,200px)}
+.pour-item.tebo-tool{transform-origin:50% 40%;font-size:min(30vw,124px)}
+.pour-item.tebo-tool.shake{animation:teboShake .26s ease-in-out}
+@keyframes teboShake{40%{transform:translateY(26px)}70%{transform:translateY(-6px)}}
+.pour-item.tebo-tool.flip{transition:transform .25s ease-in,opacity .3s;transform:rotate(-150deg)}
 .scoop-col{display:flex;align-items:flex-end;justify-content:center;gap:2vw;width:100%}
 .scoop-col .vessel.cooker{--vw:min(44vw,190px)}
 .scoop-col .vessel.palm{--vw:min(48vw,210px)}
@@ -682,6 +688,7 @@ ICONS[':udon-noodle-bowl:'] = `<g fill="none" stroke-linecap="round" stroke-widt
   <path stroke="#E4DCC6" d="M8 50 C24 42 40 58 56 48 S82 44 92 50"/><path stroke="#FBF8EE" d="M10 44 C26 36 42 52 58 42 S82 38 90 44"/>
   <path stroke="#FBF8EE" d="M8 56 C26 48 42 64 60 54 S84 52 92 56"/><path stroke="#E4DCC6" d="M18 38 C32 32 46 44 60 36 S78 34 84 38"/>
   <path stroke="#FBF8EE" d="M16 62 C30 56 46 68 62 60 S80 60 86 62"/></g>`;
+ICONS[':tebo-empty:'] = ICONS[':tebo:'].replace(/<g fill="none" stroke="#F2C94C"[\s\S]*?<\/g>/, '');
 ICONS[':tebo-udon:'] = ICONS[':tebo:'].replace(/stroke="#F2C94C" stroke-width="4"/, 'stroke="#FBF8EE" stroke-width="6"');
 /* アップルパイ */
 function pieSVG(fill, strips, baked){
@@ -863,10 +870,10 @@ const RECIPES = [
       {type:'mix', title:'ぎょうざの あんを こねよう！', items:['🥩',':lettuce:'], color:'#D9978A', taps:8},
       {type:'gyoza', title:'ぎょうざを つつもう！', count:3},
       {type:'cook', title:'ぎょうざを やこう！', vessel:'pan', raw:[':gyoza3-raw:'], done:':gyoza3:', time:4000},
-      {type:'cook', title:'めんを ゆでよう！', vessel:'pot', raw:[':ramen-noodle:'], liquid:['#CFE6F2','#E6EEF2'], action:'stir', time:3800},
       {type:'pour', title:'どんぶりに たれを いれよう！', item:':tare:', name:'たれ', vessel:'bowl', contents:[], liquid:['rgba(90,46,18,0)','#6E3A18'], drop:'#5A2E12', hint:'👉 たれを どんぶりの うえまで うごかしてね'},
       {type:'pour', title:'スープを いれよう！', item:':ladle:', name:'スープ', vessel:'bowl', contents:[], liquid:['#6E3A18','#C98A3E'], drop:'#E3B15F', hint:'👉 おたまを どんぶりの うえまで うごかしてね'},
-      {type:'pour', title:'めんを いれよう！', item:':tebo:', name:'めん', vessel:'bowl', contents:[], liquid:['#C98A3E','#C98A3E'], drop:'#F2E7C4', after:[':ramen-noodle-bowl:'], hint:'👉 めんを どんぶりの うえまで うごかしてね'},
+      {type:'cook', title:'めんを ゆでよう！', vessel:'pot', raw:[':ramen-noodle:'], liquid:['#CFE6F2','#E6EEF2'], action:'stir', tool:':saibashi:', time:3800},
+      {type:'drain', title:'めんを すくって ゆきり しよう！', noodle:':ramen-noodle:', water:'#E6EEF2', soup:'#C98A3E', empty:':tebo-empty:', full:':tebo:', after:[':ramen-noodle-bowl:'], shakes:4},
       {type:'topping', title:'ぐを のせよう！', base:[':ramen-noodle-bowl:'], liquid:'#C98A3E', items:[[':chashu1:','チャーシュー'],[':ajitama1:','たまご'],['🍥','なると'],[':negi:','ねぎ'],[':nori-sheet:','のり']]},
     ],
     table:{side:[':gyoza3:','ぎょうざ'], drink:['🍵','おちゃ'], tool:['🥢','おはし']}},
@@ -1265,7 +1272,7 @@ function nextStep(){ S.idx++; runStep(); }
 function runStep(){
   newScope(); removeGuide(); header();
   const st = S.flow[S.idx];
-  ({peel:stepPeel, cut:stepCut, mix:stepMix, tear:stepTear, shape:stepShape, cook:stepCook, pour:stepPour, scoop:stepScoop, choose:stepChoose, wrap:stepWrap, crack:stepCrack, roll:stepRoll, stack:stepStack, topping:stepTopping, gyoza:stepGyoza, rollout:stepRollout, serve:stepServe, table:stepTable})[st.type](st);
+  ({drain:stepDrain, peel:stepPeel, cut:stepCut, mix:stepMix, tear:stepTear, shape:stepShape, cook:stepCook, pour:stepPour, scoop:stepScoop, choose:stepChoose, wrap:stepWrap, crack:stepCrack, roll:stepRoll, stack:stepStack, topping:stepTopping, gyoza:stepGyoza, rollout:stepRollout, serve:stepServe, table:stepTable})[st.type](st);
 }
 
 /* 1つの こうていの ひながた */
@@ -1718,6 +1725,106 @@ function stepPour(step){
     finishStep(ui.stage, 1500);
   }
   scope.later(()=>guide(ui.stage, item, 'drag', ves), 300);
+}
+
+/* =========================================================
+   てぼで めんを すくって ゆきり → どんぶりへ ポン
+========================================================= */
+function stepDrain(step){
+  const ui = stepView(step.title, '👉 てぼを おなべに いれて めんを すくおう');
+  const col = h(`<div class="drain-col"></div>`);
+  const pot = vessel('pot', [step.noodle], {cls:'drain-pot'});
+  const bowl = vessel('bowl', [], {cls:'drain-bowl'});
+  col.append(pot, bowl); ui.stage.appendChild(col);
+  if(pot.liquid) pot.liquid.setAttribute('fill', step.water || '#E6EEF2');
+  if(bowl.liquid) bowl.liquid.setAttribute('fill', step.soup);
+  const tool = h(`<div class="pour-item tebo-tool" role="button" aria-label="てぼ">${ic(step.empty)}</div>`);
+  ui.stage.appendChild(tool);
+  const need = step.shakes || 4;
+  let phase = 'scoop', busy = false, n = 0, offX = 0, offY = 0;
+  const setPos = (x, y)=>{ tool.style.left = x+'px'; tool.style.top = y+'px'; };
+  function above(v, dy=1.05){
+    const s = ui.stage.getBoundingClientRect(), m = v.mouth(), r = tool.getBoundingClientRect();
+    return {x: m.x - s.left - r.width/2, y: m.y - s.top - r.height*dy};
+  }
+  function home(){
+    if(phase !== 'scoop') return above(pot);
+    const s = ui.stage.getBoundingClientRect(); return {x: s.width*.08, y: s.height*.04};
+  }
+  function moveTo(p, cb, t=460){ tool.classList.add('auto'); setPos(p.x, p.y); scope.later(()=>{ tool.classList.remove('auto'); cb && cb(); }, t); }
+  function over(v){
+    const s = ui.stage.getBoundingClientRect(), r = tool.getBoundingClientRect(), m = v.mouth();
+    const cx = r.left + r.width/2, cy = r.top + r.height/2;
+    return Math.abs(cx - m.x) < m.w*.45 && cy < m.y + 30 && cy > m.y - s.height*.7;
+  }
+  const target = ()=> phase === 'scoop' ? pot : bowl;
+  setPos(home().x, home().y);
+  dragger(tool, {
+    start(e){ if(busy) return; removeGuide(); const r = tool.getBoundingClientRect(); offX = e.clientX - r.left; offY = e.clientY - r.top; tool.classList.remove('auto'); },
+    move(e){ if(busy || phase === 'shake') return; const s = ui.stage.getBoundingClientRect(); setPos(e.clientX - s.left - offX, e.clientY - s.top - offY); target().classList.toggle('hot', over(target())); },
+    end(){ if(busy) return; if(phase === 'shake'){ shake(); return; } target().classList.remove('hot'); if(over(target())) act(); else moveTo(home()); },
+    tap(){ if(busy) return; removeGuide(); if(phase === 'shake') shake(); else { busy = true; moveTo(above(target()), act); } },
+  });
+  function act(){
+    busy = true; target().classList.remove('hot');
+    if(phase === 'scoop'){
+      // おなべに しずめて すくう
+      moveTo(above(pot, .55), ()=>{
+        pot.setFood([]); tool.innerHTML = ic(step.full); sfx.pop();
+        splash(pot, 5, '#BFE3F5');
+        moveTo(above(pot), ()=>{
+          phase = 'shake'; busy = false; ui.meter(.2);
+          ui.hint('👆 てぼを タップして チャッ チャッ！ ゆきり しよう');
+          speak('チャッ チャッ と ゆきり しよう');
+          guide(ui.stage, tool, 'tap');
+        });
+      }, 380);
+    } else if(phase === 'pon'){
+      // ひっくりかえして いっきに ポン！
+      moveTo(above(bowl, .9), ()=>{
+        tool.classList.add('flip');
+        scope.later(()=>{
+          bowl.setFood(step.after); sfx.pop(); sfx.squish(); speak('ポン！');
+          bowl.classList.remove('squish'); void bowl.offsetWidth; bowl.classList.add('squish');
+          burst(bowl.food, ['✨','⭐','💫'], 8); ui.meter(1);
+          tool.innerHTML = ic(step.empty);
+        }, 260);
+        scope.later(()=>{ tool.classList.remove('flip'); tool.style.opacity = 0; }, 700);
+        finishStep(ui.stage, 1600);
+      }, 300);
+    }
+  }
+  function shake(){
+    if(busy || phase !== 'shake') return;
+    n++; ui.meter(.2 + .6*n/need);
+    tool.classList.remove('shake'); void tool.offsetWidth; tool.classList.add('shake');
+    sfx.drip(); scope.later(()=>sfx.drip(), 120);
+    scope.later(()=>splash(pot, 4, '#CFE6F2', tool), 120);
+    if(n >= need){
+      busy = true;
+      scope.later(()=>{
+        phase = 'pon'; busy = false;
+        ui.hint('👉 どんぶりの うえで ひっくりかえして ポン！');
+        speak('どんぶりに ポン と いれよう');
+        guide(ui.stage, tool, 'drag', bowl);
+      }, 450);
+    }
+  }
+  // しずく
+  function splash(v, k, color, from){
+    const s = ui.stage.getBoundingClientRect(), m = v.mouth();
+    const r = from ? from.getBoundingClientRect() : null;
+    for(let i=0;i<k;i++){
+      const d = document.createElement('div'); d.className = 'drop'; d.style.background = color;
+      const x = r ? r.left + r.width*rand(.25,.6) : m.x + rand(-m.w*.25, m.w*.25);
+      const y = r ? r.top + r.height*.8 : m.y - 10;
+      d.style.left = (x - s.left - 6) + 'px'; d.style.top = (y - s.top) + 'px';
+      const fall = r ? Math.max(20, m.y - y + rand(-4, 10)) : -rand(20, 50);
+      d.style.setProperty('--fall', fall + 'px'); d.style.setProperty('--t', '.4s'); d.style.width = '14px'; d.style.height = '19px';
+      ui.stage.appendChild(d); setTimeout(()=>d.remove(), 500);
+    }
+  }
+  guide(ui.stage, tool, 'drag', pot);
 }
 
 /* =========================================================
