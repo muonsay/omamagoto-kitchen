@@ -314,6 +314,8 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radi
 .scoop-col{display:flex;align-items:flex-end;justify-content:center;gap:2vw;width:100%}
 .scoop-col .vessel.cooker{--vw:min(44vw,190px)}
 .scoop-col .vessel.palm{--vw:min(48vw,210px)}
+.scoop-col .vessel.scoop-plate{--vw:min(50vw,220px)}
+.vessel.scoop-plate .v-food .e{font-size:1.25em}
 .vessel.palm .v-food .e{font-size:1.25em}
 .vessel.palm .v-food .e.small{font-size:.8em}
 .vessel{transition:transform .2s}
@@ -755,6 +757,19 @@ ICONS[':mugicha-glass:'] = `<path d="M24 22 L32 92 Q50 98 68 92 L76 22Z" fill="#
   <rect x="34" y="44" width="15" height="14" rx="3" fill="#F2F8FC" opacity=".85" transform="rotate(-12 41 51)"/><rect x="51" y="50" width="14" height="13" rx="3" fill="#F2F8FC" opacity=".85" transform="rotate(10 58 56)"/><path d="M30 30 L36 86" stroke="#fff" stroke-width="3" opacity=".6"/>`;
 ICONS[':mugicha-pitcher:'] = `<path d="M26 12 H70 L74 20 Q88 22 88 40 Q88 58 74 62 L72 90 Q50 96 28 90 L24 20Z" fill="#E8F4FB" stroke="#BFD6E6" stroke-width="3"/><path d="M74 28 Q82 30 82 40 Q82 50 74 54" fill="none" stroke="#BFD6E6" stroke-width="5"/>
   <path d="M26 34 H72 L70 88 Q50 94 30 88Z" fill="#B8742E"/><path d="M16 14 L26 12 L26 22Z" fill="#E8F4FB" stroke="#BFD6E6" stroke-width="2"/><rect x="34" y="50" width="30" height="16" rx="4" fill="#fff" opacity=".9"/><text x="49" y="62" text-anchor="middle" font-size="10" font-weight="900" fill="#8A5220" font-family="sans-serif">むぎちゃ</text>`;
+// ── カレー ──
+ICONS[':meat-block:'] = `<path d="M10 40 Q12 22 34 20 H70 Q90 22 90 44 V62 Q88 80 66 80 H32 Q10 78 10 60Z" fill="#D9786A"/><path d="M10 40 Q12 22 34 20 H70 Q90 22 90 44 V62 Q88 80 66 80 H32 Q10 78 10 60Z" fill="none" stroke="#B85A4C" stroke-width="2.5"/>
+  <path d="M16 36 Q40 44 62 34 Q76 28 86 36" fill="none" stroke="#FBEDE4" stroke-width="6" stroke-linecap="round"/><path d="M14 58 Q36 64 56 56 Q74 50 88 58" fill="none" stroke="#FBEDE4" stroke-width="5" stroke-linecap="round"/><ellipse cx="30" cy="28" rx="10" ry="3" fill="#fff" opacity=".3"/>`;
+const CHUNK = (x, y, c, s, a)=>`<rect x="${x-10}" y="${y-9}" width="20" height="18" rx="5" transform="rotate(${a} ${x} ${y})" fill="${c}" stroke="${s}" stroke-width="2"/>`;
+ICONS[':meat-chunks:'] = `<ellipse cx="50" cy="74" rx="38" ry="7" fill="rgba(0,0,0,.08)"/>${CHUNK(30,60,'#D9786A','#B85A4C',-12)}${CHUNK(54,62,'#D9786A','#B85A4C',10)}${CHUNK(72,58,'#D9786A','#B85A4C',-6)}${CHUNK(42,44,'#D9786A','#B85A4C',14)}${CHUNK(64,42,'#D9786A','#B85A4C',-16)}<path d="M24 56 h12 M48 60 h12 M38 42 h10" stroke="#FBEDE4" stroke-width="3" stroke-linecap="round"/>`;
+ICONS[':curry-gu:'] = `<ellipse cx="50" cy="76" rx="40" ry="7" fill="rgba(0,0,0,.08)"/>${CHUNK(26,60,'#8A5230','#6A3A1E',-12)}${CHUNK(50,64,'#F5DE8E','#D9BB5A',8)}${CHUNK(74,60,'#FF9A3C','#D9772A',-8)}${CHUNK(38,44,'#FF9A3C','#D9772A',14)}${CHUNK(62,44,'#8A5230','#6A3A1E',-14)}${CHUNK(50,30,'#F7F2DC','#D6CB9C',6)}`;
+ICONS[':oil-bottle:'] = `<rect x="40" y="4" width="20" height="12" rx="3" fill="#3E9E4A"/><path d="M38 16 H62 V26 Q76 32 76 48 V88 Q76 94 70 94 H30 Q24 94 24 88 V48 Q24 32 38 26Z" fill="#F7E79A" stroke="#D9C25A" stroke-width="2.5"/>
+  <path d="M28 52 H72 V86 Q72 90 68 90 H32 Q28 90 28 86Z" fill="#F2D255"/><rect x="32" y="56" width="36" height="18" rx="4" fill="#fff"/><text x="50" y="69" text-anchor="middle" font-size="10" font-weight="900" fill="#B8952A" font-family="sans-serif">あぶら</text><ellipse cx="32" cy="40" rx="3" ry="8" fill="#fff" opacity=".5"/>`;
+ICONS[':kibera:'] = `<g transform="rotate(12 50 50)"><rect x="44" y="34" width="12" height="64" rx="6" fill="#D9A866" stroke="#A8743A" stroke-width="2"/><path d="M34 4 H66 V30 Q66 42 50 42 Q34 42 34 30Z" fill="#E8BE82" stroke="#A8743A" stroke-width="2"/><path d="M40 10 V32" stroke="#F6DDB2" stroke-width="3" stroke-linecap="round"/></g>`;
+ICONS[':water-pitcher:'] = ICONS[':mugicha-pitcher:'].replace('fill="#B8742E"', 'fill="#BFE3F5"').replace('fill="#8A5220"', 'fill="#3A8BC0"').replace('むぎちゃ', 'みず');
+ICONS[':curry-ladle:'] = ICONS[':ladle:'].replace('fill="#E3B15F"', 'fill="#A9611C"').replace('stroke="#F3D08E"', 'stroke="#C98A3E"');
+ICONS[':curry-rice:'] = RICE_MOUND + `<path d="M40 52 Q56 30 78 36 Q98 44 97 66 Q96 86 66 88 Q38 90 24 80 Q34 72 40 52Z" fill="#A9611C"/><path d="M48 50 Q60 38 78 42" fill="none" stroke="#C98A3E" stroke-width="4" stroke-linecap="round"/>
+  ${CHUNK(56,66,'#7A4422','#5A3016',-10)}${CHUNK(80,56,'#FF9A3C','#D9772A',12)}${CHUNK(76,76,'#F5DE8E','#D9BB5A',-8)}${CHUNK(42,76,'#FF9A3C','#D9772A',6)}${CHUNK(62,46,'#F5DE8E','#D9BB5A',14)}`;
 ICONS[':peeler:'] = `<rect x="44" y="44" width="14" height="52" rx="7" fill="#3EA0D9"/><rect x="47" y="52" width="8" height="30" rx="4" fill="#7CC3EA"/>
   <path d="M30 46 L30 14 Q30 6 38 6 H64 Q72 6 72 14 L72 46 Z" fill="none" stroke="#9AA6B2" stroke-width="6" stroke-linejoin="round"/><rect x="36" y="20" width="30" height="7" rx="2" fill="#D5DCE5" stroke="#9AA6B2" stroke-width="2"/>`;
 ICONS[':peel-curl:'] = `<path d="M20 60 Q30 30 50 40 Q70 50 60 70 Q50 84 36 70" fill="none" stroke="var(--pc,#C98A3E)" stroke-width="10" stroke-linecap="round"/>`;
@@ -818,8 +833,16 @@ const RECIPES = [
     steps:[
       {type:'peel', title:'やさいの かわを むこう！', items:[[':carrot:','にんじん',':carrot-peeled:','#B8652A'],[':potato:','じゃがいも',':potato-peeled:','#B98A55'],[':onion:','たまねぎ',':onion-peeled:','#C98A3E','hand']], strokes:3},
       {type:'cut', title:'やさいを きろう！', items:[[':carrot-peeled:','にんじん'],[':potato-peeled:','じゃがいも'],[':onion-peeled:','たまねぎ']], cuts:2},
-      {type:'cook', title:'おなべで にこもう！', vessel:'pot', raw:[':carrot-peeled:',':potato-peeled:',':onion-peeled:'], liquid:['#CFE6F2','#EAD3A2'], action:'stir', time:4200},
-      {type:'pour', title:'カレールーを いれよう！', item:':roux:', name:'カレールー', vessel:'pot', contents:[':carrot-peeled:',':potato-peeled:',':onion-peeled:'], liquid:['#EAD3A2','#A9611C'], drop:':roux:'},
+      {type:'cut', title:'おにくを きろう！', items:[[':meat-block:','おにく',':meat-chunks:']], cuts:3},
+      {type:'pour', title:'おなべに あぶらを ひこう！', item:':oil-bottle:', name:'あぶら', vessel:'pot', contents:[], drop:'#F2D255', hint:'👉 あぶらを おなべの うえまで うごかしてね'},
+      {type:'cook', title:'おにくと やさいを いためよう！', vessel:'pot', raw:[':meat-chunks:',':carrot-peeled:',':potato-peeled:',':onion-peeled:'], done:':curry-gu:', action:'stir', tool:':kibera:', time:3800},
+      {type:'pour', title:'おみずを いれよう！', item:':water-pitcher:', name:'みず', vessel:'pot', contents:[':curry-gu:'], liquid:['rgba(207,230,242,0)','#CFE6F2'], drop:'#BFE3F5', hint:'👉 おみずを おなべの うえまで うごかしてね'},
+      {type:'cook', title:'ぐつぐつ にこもう！', vessel:'pot', raw:[':curry-gu:'], rawSize:'1.45em', liquid:['#CFE6F2','#EAD3A2'], time:4000},
+      {type:'pour', title:'カレールーを いれよう！', item:':roux:', name:'カレールー', vessel:'pot', contents:[':curry-gu:'], liquid:['#EAD3A2','#C98A3E'], drop:':roux:'},
+      {type:'cook', title:'おたまで まぜて とろとろに しよう！', vessel:'pot', raw:[':curry-gu:'], rawSize:'1.45em', liquid:['#C98A3E','#A9611C'], action:'stir', tool:':ladle:', time:3600},
+      {type:'scoop', title:'おさらに ごはんを もろう！', dest:'plate', scoops:3},
+      {type:'pour', title:'ごはんに カレーを かけよう！', item:':curry-ladle:', name:'カレー', vessel:'plate', cls:'serve-plate', contents:[':rice-mound:'], drop:'#A9611C', after:[':curry-rice:'], setDish:':curry-rice:', hint:'👉 おたまを ごはんの うえまで うごかしてね'},
+      {type:'pour', title:'ぎゅうにゅうを いれよう！', item:'🥛', name:'ぎゅうにゅう', vessel:'glass', contents:[], liquid:['rgba(255,253,245,0)','#FFFDF5'], drop:'#FFFFFF', hint:'👉 ぎゅうにゅうを コップの うえまで うごかしてね'},
     ],
     table:{side:['🥗','サラダ'], drink:['🥛','ぎゅうにゅう'], tool:['🥄','スプーン']}},
   { id:'salad', name:'サラダ', dish:'🥗', tint:'var(--mint)',
@@ -1701,9 +1724,9 @@ function stepPour(step){
    すいはんきから ごはんを とる（しゃもじ）
 ========================================================= */
 function stepScoop(step){
-  const ui = stepView(step.title, '👉 しゃもじで ごはんを てに はこんでね');
+  const ui = stepView(step.title, step.dest === 'plate' ? '👉 しゃもじで ごはんを おさらに もってね' : '👉 しゃもじで ごはんを てに はこんでね');
   const col = h(`<div class="scoop-col"></div>`);
-  const cooker = vessel('cooker', [], {cls:'cooker'}), palm = vessel('palm', [], {cls:'palm'});
+  const cooker = vessel('cooker', [], {cls:'cooker'}), palm = step.dest === 'plate' ? vessel('plate', [], {cls:'scoop-plate'}) : vessel('palm', [], {cls:'palm'});
   col.append(cooker, palm); ui.stage.appendChild(col);
   const pad = h(`<div class="pour-item shamoji" role="button" aria-label="しゃもじ">${ic(':shamoji:')}</div>`);
   ui.stage.appendChild(pad);
