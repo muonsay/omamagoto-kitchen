@@ -271,6 +271,11 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radi
 .knife svg{width:100%;display:block;filter:drop-shadow(0 4px 2px rgba(0,0,0,.2))}
 .knife.chop{animation:chop .22s ease-in}
 @keyframes chop{50%{transform:translate(-50%,40%)}}
+.peeler{position:absolute;top:-38%;width:calc(var(--s) * .5);transform:translateX(-50%);pointer-events:none;transition:left .25s,opacity .3s;z-index:2;font-size:calc(var(--s) * .5);line-height:1}
+.peeler .ico{width:1em;height:1em;transform:rotate(180deg);filter:drop-shadow(0 4px 2px rgba(0,0,0,.2))}
+.peeler.stroke{animation:peelStroke .32s ease-in-out}
+@keyframes peelStroke{50%{transform:translate(-50%,110%)}}
+.piece.skin{transition:clip-path .25s}
 .ing.fly{transition:transform .5s ease-in,opacity .5s;opacity:0}
 .ing-name{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-weight:900;font-size:15px;color:var(--wood-edge)}
 
@@ -693,8 +698,57 @@ ICONS[':pie-filled:'] = pieSVG(true, 0, false);
 [1,2,3,4].forEach(n=>{ ICONS[`:pie-lat${n}:`] = pieSVG(true, n, false); });
 ICONS[':applepie:'] = pieSVG(true, 4, true);
 const SLICE = (x, y, a, c, skin)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-20 0 Q0 -18 20 0 Q0 8 -20 0Z" fill="${c}"/><path d="M-20 0 Q0 -18 20 0" fill="none" stroke="${skin}" stroke-width="4"/><circle cx="0" cy="-3" r="1.6" fill="#7A4A2C"/></g>`;
-ICONS[':apple-slices:'] = SLICE(30, 56, -15, '#FFF4D8', '#D9363E') + SLICE(54, 50, 5, '#FFF4D8', '#D9363E') + SLICE(68, 64, 20, '#FFF4D8', '#D9363E');
+ICONS[':apple-slices:'] = SLICE(30, 56, -15, '#FFF4D8', '#EAD49A') + SLICE(54, 50, 5, '#FFF4D8', '#EAD49A') + SLICE(68, 64, 20, '#FFF4D8', '#EAD49A');
 ICONS[':apple-compote:'] = SLICE(30, 56, -15, '#F2C14E', '#C9822E') + SLICE(54, 50, 5, '#F2C14E', '#C9822E') + SLICE(68, 64, 20, '#F2C14E', '#C9822E');
+// ── かわむき・ハンバーグ ──
+const ONION_P = `M50 8 Q53 20 62 27 Q86 38 85 62 Q81 89 50 90 Q19 89 15 62 Q14 38 38 27 Q47 20 50 8Z`;
+ICONS[':onion:'] = `<path d="${ONION_P}" fill="#C98A3E"/><path d="M50 12 Q34 40 38 88 M50 12 Q66 40 62 88 M50 12 Q22 44 26 84 M50 12 Q78 44 74 84" fill="none" stroke="#9C5F25" stroke-width="2.4" opacity=".7"/>
+  <path d="M38 89 l-3 6 M46 90 l-1 7 M54 90 l1 7 M62 89 l3 6" stroke="#8A6A45" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="34" cy="48" rx="6" ry="12" fill="#fff" opacity=".2"/>`;
+ICONS[':onion-peeled:'] = `<path d="${ONION_P}" fill="#F7F2DC" stroke="#E3DAB3" stroke-width="2"/><path d="M50 12 Q34 40 38 88 M50 12 Q66 40 62 88 M50 12 Q22 44 26 84 M50 12 Q78 44 74 84" fill="none" stroke="#DCD5A8" stroke-width="2"/>
+  <path d="M50 8 Q53 18 58 24 L42 24 Q47 18 50 8Z" fill="#C8D98E"/><ellipse cx="34" cy="50" rx="6" ry="13" fill="#fff" opacity=".7"/>`;
+const CUBES = (c, s)=>[[22,58],[36,52],[50,57],[64,51],[76,59],[30,68],[44,66],[58,67],[70,69],[38,42],[54,43],[46,30],[62,36]].map(([x,y],i)=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="3" transform="rotate(${(i*37)%60-30} ${x} ${y})" fill="${c}" stroke="${s}" stroke-width="1.8"/>`).join('');
+ICONS[':onion-mince:'] = `<ellipse cx="50" cy="74" rx="40" ry="8" fill="rgba(0,0,0,.08)"/>${CUBES('#F7F2DC','#D6CB9C')}`;
+ICONS[':onion-saute:'] = `<ellipse cx="50" cy="74" rx="40" ry="8" fill="rgba(0,0,0,.08)"/>${CUBES('#DDA150','#B5762C')}`;
+ICONS[':onion-bowl:'] = `<path d="M8 50 H92 Q90 88 50 90 Q10 88 8 50Z" fill="#7FB6D9"/><ellipse cx="50" cy="50" rx="42" ry="11" fill="#5C93B8"/>
+  <path d="M14 50 Q20 30 50 30 Q80 30 86 50Z" fill="#DDA150"/><g fill="#B5762C"><rect x="26" y="38" width="9" height="9" rx="2"/><rect x="44" y="33" width="9" height="9" rx="2"/><rect x="62" y="38" width="9" height="9" rx="2"/><rect x="36" y="43" width="8" height="8" rx="2" fill="#C98A3E"/><rect x="54" y="43" width="8" height="8" rx="2" fill="#C98A3E"/></g>
+  <path d="M8 50 H92" stroke="#4A7FA3" stroke-width="2"/>`;
+const MEAT_DOTS = `<g fill="#F4D3C8"><circle cx="30" cy="50" r="2.6"/><circle cx="44" cy="42" r="2.2"/><circle cx="58" cy="50" r="2.6"/><circle cx="70" cy="44" r="2"/><circle cx="38" cy="60" r="2.2"/><circle cx="52" cy="62" r="2"/><circle cx="66" cy="58" r="2.4"/></g><g fill="#A9554A"><circle cx="36" cy="46" r="2"/><circle cx="50" cy="54" r="2.2"/><circle cx="62" cy="40" r="1.8"/><circle cx="74" cy="54" r="1.8"/><circle cx="26" cy="58" r="1.8"/></g>`;
+ICONS[':mince-pack:'] = `<path d="M6 46 L14 82 H86 L94 46Z" fill="#F3F5F8" stroke="#C9D1DB" stroke-width="2.5"/>
+  <path d="M14 48 Q20 30 36 34 Q44 24 56 30 Q70 24 78 34 Q90 34 86 48Z" fill="#D9786A"/>${MEAT_DOTS}
+  <rect x="30" y="60" width="40" height="16" rx="4" fill="#E64A3B"/><text x="50" y="72.5" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="sans-serif">ひきにく</text>`;
+ICONS[':mince-pile:'] = `<path d="M14 70 Q12 50 28 46 Q32 30 48 34 Q60 24 72 36 Q90 40 86 62 Q84 76 50 76 Q16 76 14 70Z" fill="#D9786A"/>${MEAT_DOTS}`;
+ICONS[':panko:'] = `<path d="M22 18 H78 L84 90 H16Z" fill="#F2D27A" stroke="#C99A33" stroke-width="2.5"/><path d="M22 18 H78 L76 28 H24Z" fill="#E0A028"/>
+  <rect x="26" y="40" width="48" height="22" rx="5" fill="#fff"/><text x="50" y="56" text-anchor="middle" font-size="13" font-weight="900" fill="#B5762C" font-family="sans-serif">パンこ</text>
+  <g fill="#E8B85A"><circle cx="32" cy="74" r="3"/><circle cx="44" cy="78" r="2.5"/><circle cx="58" cy="74" r="3"/><circle cx="70" cy="79" r="2.5"/></g>`;
+ICONS[':panko-pile:'] = `<path d="M18 70 Q30 44 50 42 Q70 44 82 70Z" fill="#F0CF7C"/><g fill="#D9A54A"><circle cx="34" cy="62" r="2.5"/><circle cx="46" cy="52" r="2.2"/><circle cx="58" cy="60" r="2.6"/><circle cx="68" cy="66" r="2"/><circle cx="42" cy="66" r="2"/><circle cx="54" cy="48" r="1.8"/></g>`;
+ICONS[':meat-ball:'] = `<ellipse cx="50" cy="84" rx="32" ry="6" fill="rgba(0,0,0,.1)"/><circle cx="50" cy="52" r="32" fill="#D9978A"/><circle cx="50" cy="52" r="32" fill="none" stroke="#B87566" stroke-width="2.5"/>${MEAT_DOTS.replace(/fill="#F4D3C8"/,'fill="#F0C2A8"').replace(/fill="#A9554A"/,'fill="#B06A55"')}<g fill="#F3EDD0"><rect x="40" y="30" width="6" height="6" rx="1.5"/><rect x="60" y="62" width="6" height="6" rx="1.5"/><rect x="28" y="54" width="5" height="5" rx="1.5"/></g><ellipse cx="38" cy="34" rx="9" ry="5" fill="#fff" opacity=".3"/>`;
+ICONS[':patty-raw:'] = `<ellipse cx="50" cy="62" rx="43" ry="24" fill="#B87566"/><ellipse cx="50" cy="57" rx="42" ry="23" fill="#D9978A"/><g transform="translate(0 4)">${MEAT_DOTS.replace(/fill="#F4D3C8"/,'fill="#F0C2A8"').replace(/fill="#A9554A"/,'fill="#B06A55"')}</g><g fill="#F3EDD0"><rect x="40" y="44" width="5" height="5" rx="1.5"/><rect x="62" y="60" width="5" height="5" rx="1.5"/></g><ellipse cx="36" cy="44" rx="10" ry="4" fill="#fff" opacity=".3"/>`;
+// ソース なしの ハンバーグ（おさらつき）
+ICONS[':hamburg-plain:'] = ICONS[':hamburg:'].replace(/<path d="M18 54 Q22 40[^>]*>/, '').replace(/<ellipse cx="36" cy="47"[^>]*>/, '<ellipse cx="34" cy="49" rx="10" ry="3.5" fill="#fff" opacity=".3"/>');
+ICONS[':hamburg-demi:'] = ICONS[':hamburg:'];
+ICONS[':hamburg-ketchup:'] = ICONS[':hamburg-plain:'] + `<path d="M22 54 Q28 42 46 41 Q66 42 72 53 Q70 60 62 57 Q58 64 50 59 Q42 65 36 59 Q28 63 22 54Z" fill="#D9302B"/><path d="M28 50 Q36 44 44 48 Q52 42 60 47 Q66 44 70 50" fill="none" stroke="#F0614F" stroke-width="3" stroke-linecap="round"/><ellipse cx="36" cy="47" rx="7" ry="2.6" fill="#fff" opacity=".4"/>`;
+ICONS[':hamburg-cheese:'] = ICONS[':hamburg-plain:'] + `<path d="M22 46 L46 36 L72 46 L70 52 Q68 62 64 56 L62 56 Q58 66 54 58 L48 60 Q44 70 40 60 L34 58 Q30 64 28 56 L24 54Z" fill="#F7C93E" stroke="#E0A81E" stroke-width="1.5"/><ellipse cx="40" cy="44" rx="8" ry="2.5" fill="#fff" opacity=".45"/>`;
+ICONS[':gravy-boat:'] = `<path d="M10 40 Q30 46 56 44 L88 36 Q84 46 78 52 Q74 78 46 80 Q20 78 16 54 Q10 48 10 40Z" fill="#FFFFFF" stroke="#C9D1DB" stroke-width="2.5"/>
+  <path d="M14 42 Q34 47 56 45 L86 37 Q78 52 60 56 Q34 60 18 50Z" fill="#5A2A12"/><path d="M86 37 Q92 46 88 56" fill="none" stroke="#5A2A12" stroke-width="5" stroke-linecap="round"/><path d="M18 56 Q4 54 6 42 Q8 34 16 40" fill="none" stroke="#C9D1DB" stroke-width="5"/><ellipse cx="46" cy="84" rx="26" ry="5" fill="#D5DCE5"/>`;
+ICONS[':ketchup:'] = `<rect x="40" y="4" width="20" height="14" rx="4" fill="#F6F6F6" stroke="#CCC" stroke-width="2"/><path d="M36 18 H64 Q76 22 76 40 V88 Q76 94 70 94 H30 Q24 94 24 88 V40 Q24 22 36 18Z" fill="#D9302B"/>
+  <rect x="30" y="46" width="40" height="26" rx="6" fill="#fff"/><path d="M42 66 Q42 52 50 50 Q58 52 58 66Z" fill="#E64A3B"/><path d="M48 50 l2 -4 l2 4" fill="#3E9E4A"/><ellipse cx="34" cy="32" rx="4" ry="9" fill="#fff" opacity=".3"/>`;
+ICONS[':cheese-slice:'] = `<path d="M12 22 H88 V70 Q86 78 80 72 Q76 66 72 74 Q68 84 62 74 L58 70 Q52 82 46 72 Q40 64 34 74 Q28 82 24 72 L12 76Z" fill="#F7C93E" stroke="#E0A81E" stroke-width="2.5"/><g fill="#E8B22A"><circle cx="30" cy="40" r="6"/><circle cx="62" cy="34" r="4.5"/><circle cx="70" cy="54" r="6"/><circle cx="44" cy="58" r="4"/></g>`;
+// やさい（かわつき／むいた）
+ICONS[':carrot:'] = `<path d="M38 8 Q34 18 42 24 M50 4 Q50 16 50 24 M62 8 Q66 18 58 24" fill="none" stroke="#3E9E4A" stroke-width="7" stroke-linecap="round"/>
+  <path d="M30 26 Q50 18 70 26 Q72 44 58 76 Q52 94 50 94 Q48 94 42 76 Q28 44 30 26Z" fill="#D9692A"/>
+  <g stroke="#9A4A1C" stroke-width="2.6" stroke-linecap="round" opacity=".75"><path d="M34 38 h8 M60 34 h7 M38 52 h9 M56 48 h8 M42 66 h6 M54 62 h6 M46 80 h5"/></g><g fill="#8A5A30" opacity=".55"><circle cx="48" cy="40" r="2.5"/><circle cx="58" cy="70" r="2"/><circle cx="40" cy="58" r="2"/></g>`;
+ICONS[':carrot-peeled:'] = `<path d="M38 8 Q34 18 42 24 M50 4 Q50 16 50 24 M62 8 Q66 18 58 24" fill="none" stroke="#3E9E4A" stroke-width="7" stroke-linecap="round"/>
+  <path d="M30 26 Q50 18 70 26 Q72 44 58 76 Q52 94 50 94 Q48 94 42 76 Q28 44 30 26Z" fill="#FF9A3C"/><path d="M38 30 Q40 56 48 84" fill="none" stroke="#FFC27A" stroke-width="5" stroke-linecap="round"/>`;
+ICONS[':potato:'] = `<path d="M14 54 Q12 26 44 22 Q78 18 88 46 Q94 74 62 82 Q20 90 14 54Z" fill="#B98A55"/><path d="M14 54 Q12 26 44 22 Q78 18 88 46 Q94 74 62 82 Q20 90 14 54Z" fill="none" stroke="#8E6234" stroke-width="2.5"/>
+  <g fill="#7A5028"><circle cx="34" cy="42" r="3"/><circle cx="62" cy="36" r="2.6"/><circle cx="72" cy="62" r="3"/><circle cx="40" cy="68" r="2.6"/><circle cx="54" cy="54" r="2"/></g><g fill="#9C7240" opacity=".6"><circle cx="26" cy="56" r="2"/><circle cx="80" cy="48" r="2"/><circle cx="50" cy="76" r="2"/></g>`;
+ICONS[':potato-peeled:'] = `<path d="M16 54 L20 34 L42 23 L70 25 L86 42 L86 64 L64 80 L36 82 L20 70Z" fill="#F5DE8E" stroke="#DDBF5E" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M20 34 L40 44 L42 23 M40 44 L70 44 L70 25 M70 44 L86 64 M40 44 L36 82 M70 44 L64 80" fill="none" stroke="#E8CC70" stroke-width="2"/><ellipse cx="34" cy="38" rx="7" ry="4" fill="#fff" opacity=".5"/>`;
+const APPLE_P = `M50 26 Q64 14 78 22 Q94 34 88 60 Q82 86 64 90 Q56 92 50 88 Q44 92 36 90 Q18 86 12 60 Q6 34 22 22 Q36 14 50 26Z`;
+ICONS[':apple:'] = `<path d="${APPLE_P}" fill="#D9363E"/><path d="M50 26 Q50 14 54 6" stroke="#6E4524" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 14 Q66 4 76 12 Q66 20 54 14Z" fill="#4CAF55"/><ellipse cx="30" cy="40" rx="7" ry="11" fill="#fff" opacity=".3"/>`;
+ICONS[':apple-peeled:'] = `<path d="${APPLE_P}" fill="#F8EBC0" stroke="#E6D194" stroke-width="2.5"/><path d="M50 26 Q50 14 54 6" stroke="#6E4524" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 14 Q66 4 76 12 Q66 20 54 14Z" fill="#4CAF55"/><ellipse cx="30" cy="42" rx="7" ry="11" fill="#fff" opacity=".6"/>`;
+ICONS[':peeler:'] = `<rect x="44" y="44" width="14" height="52" rx="7" fill="#3EA0D9"/><rect x="47" y="52" width="8" height="30" rx="4" fill="#7CC3EA"/>
+  <path d="M30 46 L30 14 Q30 6 38 6 H64 Q72 6 72 14 L72 46 Z" fill="none" stroke="#9AA6B2" stroke-width="6" stroke-linejoin="round"/><rect x="36" y="20" width="30" height="7" rx="2" fill="#D5DCE5" stroke="#9AA6B2" stroke-width="2"/>`;
+ICONS[':peel-curl:'] = `<path d="M20 60 Q30 30 50 40 Q70 50 60 70 Q50 84 36 70" fill="none" stroke="var(--pc,#C98A3E)" stroke-width="10" stroke-linecap="round"/>`;
 ICONS[':compote-bowl:'] = bowlIcon('#F2C14E', '#FFE08A');
 ICONS[':sugar:'] = `<path d="M22 30 H78 L72 90 Q50 96 28 90Z" fill="#F1F5FA" stroke="#C9D3E0" stroke-width="2.5"/><rect x="18" y="20" width="64" height="12" rx="4" fill="#E36A8A"/>
   <g fill="#FFFFFF" stroke="#D7DEE8" stroke-width="1.5"><rect x="32" y="50" width="14" height="14" rx="2"/><rect x="50" y="46" width="14" height="14" rx="2"/><rect x="40" y="64" width="14" height="14" rx="2"/></g>`;
@@ -736,16 +790,26 @@ function ic(x){
 const RECIPES = [
   { id:'hamburg', name:'ハンバーグ', dish:':hamburg:', tint:'var(--tomato)',
     steps:[
-      {type:'cut', title:'たまねぎを きろう！', items:[['🧅','たまねぎ']], cuts:3},
-      {type:'mix', title:'たねを こねよう！', items:['🥩','🧅','🥚'], color:'#D9978A', taps:8},
-      {type:'cook', title:'フライパンで やこう！', vessel:'pan', raw:{blob:'#D9978A'}, cooked:'#7B4A2C', done:':hamburg-patty:', action:'flip', time:4200},
+      {type:'peel', title:'たまねぎの かわを むこう！', items:[[':onion:','たまねぎ',':onion-peeled:','#C98A3E']]},
+      {type:'cut', title:'たまねぎを みじんぎりに しよう！', items:[[':onion-peeled:','たまねぎ',':onion-mince:']], cuts:4},
+      {type:'cook', title:'たまねぎを いためよう！', vessel:'pan', raw:[':onion-mince:'], rawSize:'1.45em', done:':onion-saute:', action:'stir', time:3600},
+      {type:'crack', title:'たまごを わろう！', eggs:1, taps:3},
+      {type:'pour', title:'ひきにくを いれよう！', item:':mince-pack:', name:'ひきにく', vessel:'bowl', contents:[':yolk:'], drop:':mince-pile:', after:[':yolk:',':mince-pile:'], hint:'👉 ひきにくを ボウルの うえまで うごかしてね'},
+      {type:'pour', title:'いためた たまねぎを いれよう！', item:':onion-bowl:', name:'たまねぎ', vessel:'bowl', contents:[':yolk:',':mince-pile:'], drop:':onion-saute:', after:[':yolk:',':mince-pile:',':onion-saute:'], hint:'👉 たまねぎを ボウルの うえまで うごかしてね'},
+      {type:'pour', title:'パンこを いれよう！', item:':panko:', name:'パンこ', vessel:'bowl', contents:[':yolk:',':mince-pile:',':onion-saute:'], drop:'#F0CF7C', after:[':yolk:',':mince-pile:',':onion-saute:',':panko-pile:']},
+      {type:'mix', title:'たねを こねよう！', items:[':yolk:',':mince-pile:',':onion-saute:',':panko-pile:'], color:'#D9978A', taps:10, hint:'👆 ボウルを タップして こねこね'},
+      {type:'shape', title:'たねを まるく かためよう！', main:':meat-ball:', to:':patty-raw:', taps:8},
+      {type:'cook', title:'フライパンで やこう！', vessel:'pan', raw:[':patty-raw:'], rawSize:'1.45em', done:':hamburg-patty:', action:'flip', time:4200},
+      {type:'choose', title:'うえに なにを のせる？', hint:'👆 すきな ものを 1つ えらんでね', vessel:'plate', cls:'serve-plate', base:[':hamburg-plain:'],
+        options:[['demi','デミグラス',':gravy-boat:'],['ketchup','ケチャップ',':ketchup:'],['cheese','チーズ',':cheese-slice:']], result:':hamburg-{k}:', setDish:true},
     ],
     table:{side:['🍚','ごはん'], drink:['🥛','ぎゅうにゅう'], tool:['🥢','おはし']}},
   { id:'curry', name:'カレー', dish:'🍛', tint:'#E39A1E',
     steps:[
-      {type:'cut', title:'やさいを きろう！', items:[['🥕','にんじん'],['🥔','じゃがいも'],['🧅','たまねぎ']], cuts:2},
-      {type:'cook', title:'おなべで にこもう！', vessel:'pot', raw:['🥕','🥔','🧅'], liquid:['#CFE6F2','#EAD3A2'], action:'stir', time:4200},
-      {type:'pour', title:'カレールーを いれよう！', item:':roux:', name:'カレールー', vessel:'pot', contents:['🥕','🥔','🧅'], liquid:['#EAD3A2','#A9611C'], drop:':roux:'},
+      {type:'peel', title:'やさいの かわを むこう！', items:[[':carrot:','にんじん',':carrot-peeled:','#B8652A'],[':potato:','じゃがいも',':potato-peeled:','#B98A55'],[':onion:','たまねぎ',':onion-peeled:','#C98A3E']], strokes:3},
+      {type:'cut', title:'やさいを きろう！', items:[[':carrot-peeled:','にんじん'],[':potato-peeled:','じゃがいも'],[':onion-peeled:','たまねぎ']], cuts:2},
+      {type:'cook', title:'おなべで にこもう！', vessel:'pot', raw:[':carrot-peeled:',':potato-peeled:',':onion-peeled:'], liquid:['#CFE6F2','#EAD3A2'], action:'stir', time:4200},
+      {type:'pour', title:'カレールーを いれよう！', item:':roux:', name:'カレールー', vessel:'pot', contents:[':carrot-peeled:',':potato-peeled:',':onion-peeled:'], liquid:['#EAD3A2','#A9611C'], drop:':roux:'},
     ],
     table:{side:['🥗','サラダ'], drink:['🥛','ぎゅうにゅう'], tool:['🥄','スプーン']}},
   { id:'salad', name:'サラダ', dish:'🥗', tint:'var(--mint)',
@@ -795,7 +859,8 @@ const RECIPES = [
       {type:'pour', title:'バターを いれよう！', item:'🧈', name:'バター', vessel:'bowl', contents:[':yolk:',':flour-pile:'], drop:'🧈', after:[':yolk:',':flour-pile:','🧈']},
       {type:'mix', title:'きじを こねよう！', items:[':yolk:',':flour-pile:','🧈'], color:'#F3D79E', taps:8},
       {type:'rollout', title:'めんぼうで きじを のばそう！', rolls:4},
-      {type:'cut', title:'りんごを きろう！', items:[['🍎','りんご',':apple-slices:']], cuts:3},
+      {type:'peel', title:'りんごの かわを むこう！', items:[[':apple:','りんご',':apple-peeled:','#D9363E']]},
+      {type:'cut', title:'りんごを きろう！', items:[[':apple-peeled:','りんご',':apple-slices:']], cuts:3},
       {type:'pour', title:'りんごに おさとうを かけよう！', item:':sugar:', name:'さとう', vessel:'pan', contents:[':apple-slices:'], drop:'#FFFFFF', hint:'👉 さとうを フライパンの うえまで うごかしてね'},
       {type:'cook', title:'りんごを コトコト によう！', vessel:'pan', raw:[':apple-slices:'], done:':apple-compote:', action:'stir', time:4000},
       {type:'pour', title:'りんごを パイに つめよう！', item:':compote-bowl:', name:'りんご', vessel:'plate', cls:'serve-plate', contents:[':pie-base:'], drop:'#F2C14E', after:[':pie-filled:'], hint:'👉 ボウルを パイの うえまで うごかしてね'},
@@ -1167,7 +1232,7 @@ function nextStep(){ S.idx++; runStep(); }
 function runStep(){
   newScope(); removeGuide(); header();
   const st = S.flow[S.idx];
-  ({cut:stepCut, mix:stepMix, tear:stepTear, shape:stepShape, cook:stepCook, pour:stepPour, scoop:stepScoop, choose:stepChoose, wrap:stepWrap, crack:stepCrack, roll:stepRoll, stack:stepStack, topping:stepTopping, gyoza:stepGyoza, rollout:stepRollout, serve:stepServe, table:stepTable})[st.type](st);
+  ({peel:stepPeel, cut:stepCut, mix:stepMix, tear:stepTear, shape:stepShape, cook:stepCook, pour:stepPour, scoop:stepScoop, choose:stepChoose, wrap:stepWrap, crack:stepCrack, roll:stepRoll, stack:stepStack, topping:stepTopping, gyoza:stepGyoza, rollout:stepRollout, serve:stepServe, table:stepTable})[st.type](st);
 }
 
 /* 1つの こうていの ひながた */
@@ -1272,6 +1337,81 @@ function stepCut(step){
     }
   });
   on(board, 'pointerup', e=>{ if(e.pointerId!==pid) return; pid=null; if(!cutThisPress && performance.now()-lastCut > 200){ cut(); lastCut = performance.now(); } });
+  guide(ui.stage, board, 'swipe');
+}
+
+/* =========================================================
+   かわを むく（ピーラー）
+========================================================= */
+function stepPeel(step){
+  const ui = stepView(step.title, '👇 ピーラーで うえから したへ シュッ！');
+  const row = h(`<div class="cut-row"><div class="board"><div class="ing"></div><span class="ing-name"></span></div></div>`);
+  const bowl = vessel(step.dest || 'bowl', [], {cls:'sm'});
+  row.appendChild(bowl); ui.stage.appendChild(row);
+  const board = $('.board', row), ingName = $('.ing-name', row);
+  const strokes = step.strokes || 4;
+  const total = step.items.length * strokes;
+  let item = 0, n = 0, busy = false, firstTouch = true, ing, skin, peeler;
+
+  function build(){
+    const [skinK, name, peeledK] = step.items[item];
+    const old = $('.ing', board); if(old) old.remove();
+    ing = h(`<div class="ing"><div class="piece">${ic(peeledK)}</div><div class="piece skin">${ic(skinK)}</div><div class="peeler">${ic(':peeler:')}</div></div>`);
+    board.insertBefore(ing, ingName);
+    skin = $('.skin', ing); peeler = $('.peeler', ing);
+    ingName.textContent = name;
+    n = 0; skin.style.clipPath = 'inset(0 0 0 0)'; peeler.style.left = (50/strokes) + '%';
+  }
+  function peel(){
+    if(busy || n >= strokes) return;
+    if(firstTouch){ firstTouch = false; removeGuide(); }
+    peeler.classList.remove('stroke'); void peeler.offsetWidth; peeler.classList.add('stroke');
+    sfx.chop();
+    scope.later(()=>{
+      n++;
+      // ひだりから みぎへ じゅんばんに むける
+      skin.style.clipPath = `inset(0 0 0 ${n*100/strokes}%)`;
+      const r = ing.getBoundingClientRect();
+      const color = step.items[item][3] || '#C98A3E';
+      for(let i=0;i<2;i++){
+        const f = document.createElement('div'); f.className = 'fx';
+        f.innerHTML = `<svg class="ico" viewBox="0 0 100 100"><path d="M20 60 Q30 30 50 40 Q70 50 60 70 Q50 84 36 70" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round"/></svg>`;
+        const x = r.left + r.width*(n-.5)/strokes;
+        f.style.cssText = `left:${x}px;top:${r.top+r.height*.6}px;--d:.9s;--tx:${rand(-70,70)}px;--ty:${rand(30,90)}px;--fs:${rand(40,56)}px;--rot:${rand(-160,160)}deg`;
+        document.body.appendChild(f); setTimeout(()=>f.remove(), 980);
+      }
+      ui.meter((item*strokes + n)/total);
+      if(n >= strokes){
+        busy = true; peeler.style.opacity = 0;
+        burst(ing, ['✨','⭐'], 4, 50); sfx.pop();
+        scope.later(()=>{
+          const a = ing.getBoundingClientRect(), b = bowl.getBoundingClientRect();
+          ing.classList.add('fly');
+          ing.style.transform = `translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height*.3-(a.top+a.height/2)}px) scale(.25)`;
+          scope.later(()=>{
+            const list = [...bowl.food.querySelectorAll('.e')].map(x=>x.dataset.k);
+            list.push(step.items[item][2]); bowl.setFood(list);
+            bowl.food.querySelectorAll('.e').forEach(x=>x.classList.add('small'));
+            bowl.classList.remove('squish'); void bowl.offsetWidth; bowl.classList.add('squish');
+            item++;
+            if(item < step.items.length){ busy = false; build(); speak(step.items[item][1] + ' も むこう'); }
+            else finishStep(ui.stage);
+          }, 520);
+        }, 700);
+      } else {
+        peeler.style.left = ((n+.5)*100/strokes) + '%';
+      }
+    }, 200);
+  }
+  build();
+  peeler.style.left = (50/strokes) + '%';
+  let sx=0, sy=0, did=false, last=0, pid=null;
+  on(board, 'pointerdown', e=>{ pid=e.pointerId; sx=e.clientX; sy=e.clientY; did=false; try{board.setPointerCapture(pid);}catch(_){} });
+  on(board, 'pointermove', e=>{
+    if(e.pointerId!==pid) return;
+    if(Math.hypot(e.clientX-sx, e.clientY-sy) > 30 && performance.now()-last > 300){ peel(); did = true; last = performance.now(); sx = e.clientX; sy = e.clientY; }
+  });
+  on(board, 'pointerup', e=>{ if(e.pointerId!==pid) return; pid=null; if(!did && performance.now()-last > 250){ peel(); last = performance.now(); } });
   guide(ui.stage, board, 'swipe');
 }
 
@@ -1598,27 +1738,32 @@ function stepScoop(step){
    ぐを えらぶ
 ========================================================= */
 function stepChoose(step){
-  const ui = stepView(step.title, '👆 すきな ぐを 1つ えらんでね');
+  const ui = stepView(step.title, step.hint || '👆 すきな ぐを 1つ えらんでね');
   ui.hideMeter();
-  const grid = h(`<div class="choose-grid"></div>`);
-  const palm = vessel('palm', [':rice-mound:'], {cls:'palm'});
+  const grid = h(`<div class="choose-grid" style="grid-template-columns:repeat(${step.options.length},1fr)"></div>`);
+  const optIc = o=>o[2] || ':f-'+o[0]+':';
+  const resultOf = k=>(step.result || ':ricefill-{k}:').replace('{k}', k);
+  const palm = step.vessel ? vessel(step.vessel, step.base || [], {cls:step.cls || ''}) : vessel('palm', [':rice-mound:'], {cls:'palm'});
   ui.stage.append(grid, palm);
   let done = false;
-  step.options.forEach(([k, name])=>{
-    const b = h(`<button class="choose-btn" type="button" aria-label="${name}"><span class="ce">${ic(':f-'+k+':')}</span><span class="cl">${name}</span></button>`);
-    on(b, 'click', ()=>pick(k, name, b));
+  step.options.forEach(o=>{
+    const [k, name] = o;
+    const b = h(`<button class="choose-btn" type="button" aria-label="${name}"><span class="ce">${ic(optIc(o))}</span><span class="cl">${name}</span></button>`);
+    on(b, 'click', ()=>pick(k, name, b, optIc(o)));
     grid.appendChild(b);
   });
-  function pick(k, name, b){
+  function pick(k, name, b, oi){
     if(done) return; done = true; removeGuide();
-    S.filling = k; sfx.pop(); speak(name + ' に するんだね！');
+    if(!step.result) S.filling = k;
+    if(step.setDish) S.dish = resultOf(k);
+    sfx.pop(); speak(name + ' に するんだね！');
     b.classList.add('picked');
     grid.querySelectorAll('.choose-btn').forEach(x=>{ if(x !== b) x.classList.add('dim'); });
     const a = $('.ce', b).getBoundingClientRect(), m = palm.mouth();
-    const f = document.createElement('div'); f.className = 'fx fly-in'; f.innerHTML = ic(':f-'+k+':');
+    const f = document.createElement('div'); f.className = 'fx fly-in'; f.innerHTML = ic(oi);
     f.style.cssText = `left:${a.left+a.width/2}px;top:${a.top+a.height/2}px;--d:.6s;--tx:${m.x-(a.left+a.width/2)}px;--ty:${m.y-(a.top+a.height/2)-8}px;--fs:46px;--rot:0deg`;
     document.body.appendChild(f); setTimeout(()=>f.remove(), 620);
-    scope.later(()=>{ palm.setFood([':ricefill-'+k+':']); sfx.snap(); burst(palm.food, ['✨','⭐'], 5); }, 560);
+    scope.later(()=>{ palm.setFood([resultOf(k)]); sfx.snap(); burst(palm.food, ['✨','⭐'], 5); }, 560);
     scope.later(()=>finishStep(ui.stage, 1500), 1500);
   }
   guide(ui.stage, grid.firstElementChild, 'tap');
