@@ -277,6 +277,9 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radi
 .peeler.stroke{animation:peelStroke .32s ease-in-out}
 @keyframes peelStroke{50%{transform:translate(-50%,110%)}}
 .piece.skin{transition:clip-path .25s}
+.peeler.hand{top:-18%;font-size:calc(var(--s) * .42);text-align:center}
+.peeler.hand.stroke{animation:peelHand .36s ease-in-out}
+@keyframes peelHand{50%{transform:translate(-30%,70%) rotate(-25deg)}}
 .ing.fly{transition:transform .5s ease-in,opacity .5s;opacity:0}
 .ing-name{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-weight:900;font-size:15px;color:var(--wood-edge)}
 
@@ -792,7 +795,7 @@ function ic(x){
 const RECIPES = [
   { id:'hamburg', name:'ハンバーグ', dish:':hamburg:', tint:'var(--tomato)',
     steps:[
-      {type:'peel', title:'たまねぎの かわを むこう！', items:[[':onion:','たまねぎ',':onion-peeled:','#C98A3E']]},
+      {type:'peel', title:'たまねぎの かわを てで むこう！', items:[[':onion:','たまねぎ',':onion-peeled:','#C98A3E','hand']]},
       {type:'cut', title:'たまねぎを みじんぎりに しよう！', items:[[':onion-peeled:','たまねぎ',':onion-mince:']], cuts:4},
       {type:'cook', title:'たまねぎを いためよう！', vessel:'pan', raw:[':onion-mince:'], rawSize:'1.45em', done:':onion-saute:', action:'stir', tool:':saibashi:', time:3600},
       {type:'crack', title:'たまごを わろう！', eggs:1, taps:3},
@@ -808,7 +811,7 @@ const RECIPES = [
     table:{side:['🍚','ごはん'], drink:['🥛','ぎゅうにゅう'], tool:['🥢','おはし']}},
   { id:'curry', name:'カレー', dish:'🍛', tint:'#E39A1E',
     steps:[
-      {type:'peel', title:'やさいの かわを むこう！', items:[[':carrot:','にんじん',':carrot-peeled:','#B8652A'],[':potato:','じゃがいも',':potato-peeled:','#B98A55'],[':onion:','たまねぎ',':onion-peeled:','#C98A3E']], strokes:3},
+      {type:'peel', title:'やさいの かわを むこう！', items:[[':carrot:','にんじん',':carrot-peeled:','#B8652A'],[':potato:','じゃがいも',':potato-peeled:','#B98A55'],[':onion:','たまねぎ',':onion-peeled:','#C98A3E','hand']], strokes:3},
       {type:'cut', title:'やさいを きろう！', items:[[':carrot-peeled:','にんじん'],[':potato-peeled:','じゃがいも'],[':onion-peeled:','たまねぎ']], cuts:2},
       {type:'cook', title:'おなべで にこもう！', vessel:'pot', raw:[':carrot-peeled:',':potato-peeled:',':onion-peeled:'], liquid:['#CFE6F2','#EAD3A2'], action:'stir', time:4200},
       {type:'pour', title:'カレールーを いれよう！', item:':roux:', name:'カレールー', vessel:'pot', contents:[':carrot-peeled:',':potato-peeled:',':onion-peeled:'], liquid:['#EAD3A2','#A9611C'], drop:':roux:'},
@@ -1358,7 +1361,9 @@ function stepPeel(step){
   function build(){
     const [skinK, name, peeledK] = step.items[item];
     const old = $('.ing', board); if(old) old.remove();
-    ing = h(`<div class="ing"><div class="piece">${ic(peeledK)}</div><div class="piece skin">${ic(skinK)}</div><div class="peeler">${ic(':peeler:')}</div></div>`);
+    const byHand = step.items[item][4] === 'hand';
+    ing = h(`<div class="ing"><div class="piece">${ic(peeledK)}</div><div class="piece skin">${ic(skinK)}</div><div class="peeler${byHand?' hand':''}">${byHand ? '🤏' : ic(':peeler:')}</div></div>`);
+    ui.hint(byHand ? '👇 ゆびで かわを ペリッ！ と むいてね' : '👇 ピーラーで うえから したへ シュッ！');
     board.insertBefore(ing, ingName);
     skin = $('.skin', ing); peeler = $('.peeler', ing);
     ingName.textContent = name;
@@ -1368,7 +1373,7 @@ function stepPeel(step){
     if(busy || n >= strokes) return;
     if(firstTouch){ firstTouch = false; removeGuide(); }
     peeler.classList.remove('stroke'); void peeler.offsetWidth; peeler.classList.add('stroke');
-    sfx.chop();
+    if(step.items[item][4] === 'hand') sfx.squish(); else sfx.chop();
     scope.later(()=>{
       n++;
       // ひだりから みぎへ じゅんばんに むける
