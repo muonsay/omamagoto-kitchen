@@ -224,6 +224,7 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radi
 .pale{filter:saturate(.25) brightness(1.25)}
 .stirrer{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none}
 .stirrer span{position:absolute;font-size:.9em;transform:translate(.25em,-.9em) rotate(-20deg)}
+.stirrer.tool span{font-size:1.5em;transform:translate(-.2em,-1.05em) rotate(-10deg)}
 .stirrer.spin{animation:spin .6s ease-in-out}
 .stirrer.mixer{top:30%;z-index:2}
 .stirrer.mixer span{font-size:1.1em;transform:translate(-.1em,-1em) rotate(10deg)}
@@ -746,6 +747,7 @@ ICONS[':potato-peeled:'] = `<path d="M16 54 L20 34 L42 23 L70 25 L86 42 L86 64 L
 const APPLE_P = `M50 26 Q64 14 78 22 Q94 34 88 60 Q82 86 64 90 Q56 92 50 88 Q44 92 36 90 Q18 86 12 60 Q6 34 22 22 Q36 14 50 26Z`;
 ICONS[':apple:'] = `<path d="${APPLE_P}" fill="#D9363E"/><path d="M50 26 Q50 14 54 6" stroke="#6E4524" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 14 Q66 4 76 12 Q66 20 54 14Z" fill="#4CAF55"/><ellipse cx="30" cy="40" rx="7" ry="11" fill="#fff" opacity=".3"/>`;
 ICONS[':apple-peeled:'] = `<path d="${APPLE_P}" fill="#F8EBC0" stroke="#E6D194" stroke-width="2.5"/><path d="M50 26 Q50 14 54 6" stroke="#6E4524" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 14 Q66 4 76 12 Q66 20 54 14Z" fill="#4CAF55"/><ellipse cx="30" cy="42" rx="7" ry="11" fill="#fff" opacity=".6"/>`;
+ICONS[':saibashi:'] = `<g transform="rotate(14 50 50)"><rect x="40" y="0" width="7" height="100" rx="3" fill="#E3B676" stroke="#B9844A" stroke-width="1.5"/><rect x="53" y="2" width="7" height="98" rx="3" fill="#E8BE82" stroke="#B9844A" stroke-width="1.5"/><rect x="40" y="0" width="7" height="22" rx="3" fill="#4E7FB8"/><rect x="53" y="2" width="7" height="22" rx="3" fill="#4E7FB8"/><path d="M38 14 Q50 20 62 14" stroke="#F2F2F2" stroke-width="3" fill="none"/></g>`;
 ICONS[':peeler:'] = `<rect x="44" y="44" width="14" height="52" rx="7" fill="#3EA0D9"/><rect x="47" y="52" width="8" height="30" rx="4" fill="#7CC3EA"/>
   <path d="M30 46 L30 14 Q30 6 38 6 H64 Q72 6 72 14 L72 46 Z" fill="none" stroke="#9AA6B2" stroke-width="6" stroke-linejoin="round"/><rect x="36" y="20" width="30" height="7" rx="2" fill="#D5DCE5" stroke="#9AA6B2" stroke-width="2"/>`;
 ICONS[':peel-curl:'] = `<path d="M20 60 Q30 30 50 40 Q70 50 60 70 Q50 84 36 70" fill="none" stroke="var(--pc,#C98A3E)" stroke-width="10" stroke-linecap="round"/>`;
@@ -792,7 +794,7 @@ const RECIPES = [
     steps:[
       {type:'peel', title:'たまねぎの かわを むこう！', items:[[':onion:','たまねぎ',':onion-peeled:','#C98A3E']]},
       {type:'cut', title:'たまねぎを みじんぎりに しよう！', items:[[':onion-peeled:','たまねぎ',':onion-mince:']], cuts:4},
-      {type:'cook', title:'たまねぎを いためよう！', vessel:'pan', raw:[':onion-mince:'], rawSize:'1.45em', done:':onion-saute:', action:'stir', time:3600},
+      {type:'cook', title:'たまねぎを いためよう！', vessel:'pan', raw:[':onion-mince:'], rawSize:'1.45em', done:':onion-saute:', action:'stir', tool:':saibashi:', time:3600},
       {type:'crack', title:'たまごを わろう！', eggs:1, taps:3},
       {type:'pour', title:'ひきにくを いれよう！', item:':mince-pack:', name:'ひきにく', vessel:'bowl', contents:[':yolk:'], drop:':mince-pile:', after:[':yolk:',':mince-pile:'], hint:'👉 ひきにくを ボウルの うえまで うごかしてね'},
       {type:'pour', title:'いためた たまねぎを いれよう！', item:':onion-bowl:', name:'たまねぎ', vessel:'bowl', contents:[':yolk:',':mince-pile:'], drop:':onion-saute:', after:[':yolk:',':mince-pile:',':onion-saute:'], hint:'👉 たまねぎを ボウルの うえまで うごかしてね'},
@@ -1567,7 +1569,7 @@ function stepCook(step){
     const t = step.action === 'flip' ? 'ひっくりかえそう！' : 'まぜまぜ しよう！';
     $('.say-text').textContent = t; speak(t);
     ui.hint(step.action === 'flip' ? '👆 フライパンを タップしてね' : '👆 おなべを 3かい タップしてね');
-    if(step.action === 'stir'){ $('.v-content', ves).insertAdjacentHTML('beforeend', `<div class="stirrer"><span>🥄</span></div>`); }
+    if(step.action === 'stir'){ $('.v-content', ves).insertAdjacentHTML('beforeend', `<div class="stirrer${step.tool?' tool':''}"><span>${ic(step.tool || '🥄')}</span></div>`); }
     guide(ui.stage, ves, 'tap');
     dragger(ves, {tap:act, end:act});
   }
