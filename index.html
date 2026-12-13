@@ -751,6 +751,10 @@ const APPLE_P = `M50 26 Q64 14 78 22 Q94 34 88 60 Q82 86 64 90 Q56 92 50 88 Q44 
 ICONS[':apple:'] = `<path d="${APPLE_P}" fill="#D9363E"/><path d="M50 26 Q50 14 54 6" stroke="#6E4524" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 14 Q66 4 76 12 Q66 20 54 14Z" fill="#4CAF55"/><ellipse cx="30" cy="40" rx="7" ry="11" fill="#fff" opacity=".3"/>`;
 ICONS[':apple-peeled:'] = `<path d="${APPLE_P}" fill="#F8EBC0" stroke="#E6D194" stroke-width="2.5"/><path d="M50 26 Q50 14 54 6" stroke="#6E4524" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 14 Q66 4 76 12 Q66 20 54 14Z" fill="#4CAF55"/><ellipse cx="30" cy="42" rx="7" ry="11" fill="#fff" opacity=".6"/>`;
 ICONS[':saibashi:'] = `<g transform="rotate(14 50 50)"><rect x="40" y="0" width="7" height="100" rx="3" fill="#E3B676" stroke="#B9844A" stroke-width="1.5"/><rect x="53" y="2" width="7" height="98" rx="3" fill="#E8BE82" stroke="#B9844A" stroke-width="1.5"/><rect x="40" y="0" width="7" height="22" rx="3" fill="#4E7FB8"/><rect x="53" y="2" width="7" height="22" rx="3" fill="#4E7FB8"/><path d="M38 14 Q50 20 62 14" stroke="#F2F2F2" stroke-width="3" fill="none"/></g>`;
+ICONS[':mugicha-glass:'] = `<path d="M24 22 L32 92 Q50 98 68 92 L76 22Z" fill="#E8F4FB" stroke="#BFD6E6" stroke-width="2.5"/><path d="M27 40 L33 88 Q50 94 67 88 L73 40Z" fill="#B8742E"/>
+  <rect x="34" y="44" width="15" height="14" rx="3" fill="#F2F8FC" opacity=".85" transform="rotate(-12 41 51)"/><rect x="51" y="50" width="14" height="13" rx="3" fill="#F2F8FC" opacity=".85" transform="rotate(10 58 56)"/><path d="M30 30 L36 86" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+ICONS[':mugicha-pitcher:'] = `<path d="M26 12 H70 L74 20 Q88 22 88 40 Q88 58 74 62 L72 90 Q50 96 28 90 L24 20Z" fill="#E8F4FB" stroke="#BFD6E6" stroke-width="3"/><path d="M74 28 Q82 30 82 40 Q82 50 74 54" fill="none" stroke="#BFD6E6" stroke-width="5"/>
+  <path d="M26 34 H72 L70 88 Q50 94 30 88Z" fill="#B8742E"/><path d="M16 14 L26 12 L26 22Z" fill="#E8F4FB" stroke="#BFD6E6" stroke-width="2"/><rect x="34" y="50" width="30" height="16" rx="4" fill="#fff" opacity=".9"/><text x="49" y="62" text-anchor="middle" font-size="10" font-weight="900" fill="#8A5220" font-family="sans-serif">むぎちゃ</text>`;
 ICONS[':peeler:'] = `<rect x="44" y="44" width="14" height="52" rx="7" fill="#3EA0D9"/><rect x="47" y="52" width="8" height="30" rx="4" fill="#7CC3EA"/>
   <path d="M30 46 L30 14 Q30 6 38 6 H64 Q72 6 72 14 L72 46 Z" fill="none" stroke="#9AA6B2" stroke-width="6" stroke-linejoin="round"/><rect x="36" y="20" width="30" height="7" rx="2" fill="#D5DCE5" stroke="#9AA6B2" stroke-width="2"/>`;
 ICONS[':peel-curl:'] = `<path d="M20 60 Q30 30 50 40 Q70 50 60 70 Q50 84 36 70" fill="none" stroke="var(--pc,#C98A3E)" stroke-width="10" stroke-linecap="round"/>`;
@@ -807,8 +811,9 @@ const RECIPES = [
       {type:'cook', title:'フライパンで やこう！', vessel:'pan', raw:[':patty-raw:'], rawSize:'1.45em', done:':hamburg-patty:', action:'flip', time:4200},
       {type:'choose', title:'うえに なにを のせる？', hint:'👆 すきな ものを 1つ えらんでね', vessel:'plate', cls:'serve-plate', base:[':hamburg-plain:'],
         options:[['demi','デミグラス',':gravy-boat:'],['ketchup','ケチャップ',':ketchup:'],['cheese','チーズ',':cheese-slice:']], result:':hamburg-{k}:', setDish:true},
+      {type:'pour', title:'むぎちゃを いれよう！', item:':mugicha-pitcher:', name:'むぎちゃ', vessel:'glass', contents:[], liquid:['rgba(184,116,46,0)','#B8742E'], drop:'#B8742E', hint:'👉 むぎちゃを コップの うえまで うごかしてね'},
     ],
-    table:{side:['🍚','ごはん'], drink:['🥛','ぎゅうにゅう'], tool:['🥢','おはし']}},
+    table:{side:['🍚','ごはん'], drink:[':mugicha-glass:','むぎちゃ'], tool:['🥢','おはし']}},
   { id:'curry', name:'カレー', dish:'🍛', tint:'#E39A1E',
     steps:[
       {type:'peel', title:'やさいの かわを むこう！', items:[[':carrot:','にんじん',':carrot-peeled:','#B8652A'],[':potato:','じゃがいも',':potato-peeled:','#B98A55'],[':onion:','たまねぎ',':onion-peeled:','#C98A3E','hand']], strokes:3},
